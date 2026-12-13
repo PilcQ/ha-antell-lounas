@@ -19,7 +19,9 @@ URL = "https://antell.fi/lounas/helsinki/akavatalo/"
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
+def auto_enable_custom_integrations(enable_custom_integrations, hass, tmp_path):
+    # Blueprint kirjoitetaan konfiguraatiokansioon: pidetään se testikohtaisena.
+    hass.config.config_dir = str(tmp_path)
     yield
 
 
@@ -95,3 +97,52 @@ async def test_config_flow_duplicate_aborts(hass: HomeAssistant, aioclient_mock)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"city": "helsinki"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"restaurant": "helsinki/akavatalo"})
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
+
+
+async def _setup_entry(hass, aioclient_mock):
+    aioclient_mock.get(URL, text=BUFFET)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="helsinki/akavatalo", data={"restaurant": "helsinki/akavatalo", "restaurant_name": "Antell Akavatalo"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_blueprint_installed_with_notification(hass: HomeAssistant, aioclient_mock) -> None:
+    from custom_components.antell_lounas.blueprint import SOURCE
+
+    from unittest.mock import patch
+
+    with patch("custom_components.antell_lounas.blueprint.persistent_notification.async_create") as notify:
+        await _setup_entry(hass, aioclient_mock)
+    target = Path(hass.config.path("blueprints/automation/antell_lounas/lunch_notification.yaml"))
+    assert target.read_bytes() == SOURCE.read_bytes()
+    assert notify.call_count == 1
+    assert "/config/blueprint/dashboard" in notify.call_args.args[1]
+
+
+async def test_blueprint_user_edits_kept(hass: HomeAssistant, aioclient_mock) -> None:
+    target = Path(hass.config.path("blueprints/automation/antell_lounas/lunch_notification.yaml"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("# oma versio\n")
+    await _setup_entry(hass, aioclient_mock)
+    assert target.read_text() == "# oma versio\n"
+
+
+async def test_blueprint_updated_when_unmodified(hass: HomeAssistant, aioclient_mock) -> None:
+    import hashlib
+    from custom_components.antell_lounas.blueprint import SOURCE
+
+    target = Path(hass.config.path("blueprints/automation/antell_lounas/lunch_notification.yaml"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("# vanha versio\n")
+    (target.parent / ".antell_lounas_installed").write_text(hashlib.sha256(b"# vanha versio\n").hexdigest())
+    await _setup_entry(hass, aioclient_mock)
+    assert target.read_bytes() == SOURCE.read_bytes()
+
+
+def test_bundled_blueprint_matches_repo_copy() -> None:
+    root = Path(__file__).parents[1]
+    bundled = root / "custom_components/antell_lounas/blueprints/lunch_notification.yaml"
+    published = root / "blueprints/automation/antell_lounas/lunch_notification.yaml"
+    assert bundled.read_bytes() == published.read_bytes()

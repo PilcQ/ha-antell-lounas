@@ -1,0 +1,112 @@
+blueprint:
+  name: Antell – päivän lounas ilmoituksena
+  description: >
+    Lähettää valittuna kellonaikana (oletus 11:00) ilmoituksen päivän lounaasta,
+    jos joku valituista henkilöistä on silloin valitulla alueella (zone),
+    esimerkiksi työpaikalla ravintolan lähellä. Ilmoitusta ei lähetetä, jos
+    lounasta ei ole (viikonloppu, pyhä tai lista puuttuu).
+
+
+    Sends today's Antell lunch menu as a notification at the chosen time if
+    one of the chosen people is in the chosen zone.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-antell-lounas/blob/main/blueprints/automation/antell_lounas/lunch_notification.yaml
+  homeassistant:
+    min_version: "2024.12.0"
+  input:
+    lunch_sensor:
+      name: Lounassensori
+      description: Antell lounaslista -integraation "Lounas tänään" -sensori.
+      selector:
+        entity:
+          filter:
+            - integration: antell_lounas
+              domain: sensor
+    persons:
+      name: Henkilöt
+      description: Ilmoitus lähetetään, jos joku näistä on alueella.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+    zone:
+      name: Alue
+      description: Alue (zone), jolla henkilön pitää olla, esim. työpaikka tai ravintolan ympäristö.
+      default: zone.home
+      selector:
+        entity:
+          filter:
+            - domain: zone
+    notify_time:
+      name: Kellonaika
+      default: "11:00:00"
+      selector:
+        time: {}
+    notify_action:
+      name: Ilmoituspalvelu
+      description: >
+        Notify-palvelu, jolla ilmoitus lähetetään, esim.
+        notify.mobile_app_oma_puhelin. Palvelut löydät kohdasta
+        Kehittäjätyökalut → Toiminnot hakemalla "notify.".
+      default: notify.notify
+      selector:
+        text: {}
+    show_side_dishes:
+      name: Näytä kaikki ruokaryhmät
+      description: Pois päältä näytetään vain pääruoat. Päällä myös lisukkeet ja jälkiruoat.
+      default: false
+      selector:
+        boolean: {}
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input notify_time
+
+variables:
+  lunch_sensor: !input lunch_sensor
+  persons: !input persons
+  zone_entity: !input zone
+  notify_action: !input notify_action
+  show_side_dishes: !input show_side_dishes
+  restaurant: "{{ state_attr(lunch_sensor, 'restaurant') or 'Antell' }}"
+  price: "{{ state_attr(lunch_sensor, 'price') }}"
+  title: "Lounas tänään – {{ restaurant }}"
+  message: >-
+    {%- set ns = namespace(lines=[]) -%}
+    {%- if show_side_dishes -%}
+      {%- for g in state_attr(lunch_sensor, 'groups') or [] if g.dishes -%}
+        {%- set ns.lines = ns.lines + [g.name ~ (' (' ~ g.price ~ ')' if g.price else '') ~ ':'] -%}
+        {%- for d in g.dishes -%}
+          {%- set ns.lines = ns.lines + ['• ' ~ d.name ~ (' (' ~ d.diets | join(', ') ~ ')' if d.diets else '')] -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for dish in state_attr(lunch_sensor, 'main_dishes') or [] -%}
+        {%- set ns.lines = ns.lines + ['• ' ~ dish] -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if price -%}
+      {%- set ns.lines = ns.lines + ['Hinta: ' ~ price] -%}
+    {%- endif -%}
+    {{ ns.lines | join('\n') }}
+
+conditions:
+  - condition: template
+    value_template: "{{ (state_attr(lunch_sensor, 'main_dishes') or []) | count > 0 }}"
+  - condition: template
+    value_template: >-
+      {{ (state_attr(zone_entity, 'persons') or [])
+         | select('in', persons) | list | count > 0 }}
+
+actions:
+  - action: "{{ notify_action }}"
+    data:
+      title: "{{ title }}"
+      message: "{{ message }}"
+      data:
+        url: "{{ state_attr(lunch_sensor, 'url') }}"
+        clickAction: "{{ state_attr(lunch_sensor, 'url') }}"

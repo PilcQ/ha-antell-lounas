@@ -12,7 +12,8 @@
 [![Stars](https://img.shields.io/github/stars/PilcQ/ha-antell-lounas?style=flat)](https://github.com/PilcQ/ha-antell-lounas/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa.
+Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa, ja halutessasi
+ilmoittaa siitä puhelimeesi, kun olet töissä ([lounasilmoitus](#ilmoitus-lounaasta-kun-olet-alueella)).
 *Shows today's lunch menu of an Antell lunch restaurant (Finland) in Home Assistant. English summary below.*
 
 > Tämä on epävirallinen yhteisöprojekti, eikä Antell ole tehnyt tai hyväksynyt sitä.
@@ -64,8 +65,12 @@ ilmoitusta ei tule.
 
 [![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-antell-lounas%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fantell_lounas%2Flunch_notification.yaml)
 
+Integraatio asentaa blueprintin automaattisesti, kun se otetaan käyttöön, ja kertoo siitä
+Home Assistantin ilmoituksissa. Blueprintin voi myös tuoda käsin yllä olevalla napilla.
+
 1. Tee alue, jos sitä ei vielä ole: **Asetukset → Alueet, tunnisteet ja vyöhykkeet → Vyöhykkeet**.
-2. Tuo blueprint yllä olevalla napilla ja luo siitä automaatio.
+2. Avaa **Asetukset → Automaatiot ja skenaariot → Blueprintit → Antell – päivän lounas ilmoituksena**
+   ja luo siitä automaatio.
 3. Valitse lounassensori, henkilöt, alue, kellonaika ja ilmoituspalvelu
    (esim. `notify.mobile_app_oma_puhelin`). Halutessasi ilmoitukseen voi ottaa mukaan myös
    lisukkeet ja jälkiruoat.

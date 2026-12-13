@@ -28,6 +28,7 @@ ATTRS = {
 
 
 async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, in_zone: list[str], attrs=ATTRS, side=False):
+    hass.config.config_dir = str(Path(__import__("tempfile").mkdtemp()))
     await hass.config.async_set_time_zone("Europe/Helsinki")
     freezer.move_to("2026-12-14 10:00:00+02:00")
     dest = Path(hass.config.path("blueprints/automation/antell_lounas"))

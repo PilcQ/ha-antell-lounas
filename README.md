@@ -10,6 +10,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/commits/main)
 [![Issues](https://img.shields.io/github/issues/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/issues)
 [![Stars](https://img.shields.io/github/stars/PilcQ/ha-antell-lounas?style=flat)](https://github.com/PilcQ/ha-antell-lounas/stargazers)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
 Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa.
 *Shows today's lunch menu of an Antell lunch restaurant (Finland) in Home Assistant. English summary below.*
@@ -111,5 +112,9 @@ chosen time (default 11:00) when you are in a chosen zone. Data is scraped from 
 pip install -r requirements_test.txt
 pytest
 ```
+
+## Tue kehitystä
+
+Jos integraatiosta on sinulle hyötyä, voit tarjota kahvit: [buymeacoffee.com/pilcq](https://buymeacoffee.com/pilcq) ☕
 
 Lisenssi: MIT

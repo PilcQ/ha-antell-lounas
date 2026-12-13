@@ -45,6 +45,24 @@ esim. `https://antell.fi/lounas/helsinki/akavatalo/`. Ravintoloita voi lisätä 
   - `week_menu`: koko viikon lista
   - `week`, `date`, `restaurant`, `url`
 
+## Ilmoitus lounaasta, kun olet alueella
+
+Mukana on automaatio-blueprint, joka lähettää valittuna kellonaikana (oletus 11:00)
+ilmoituksen päivän lounaasta, jos joku valituista henkilöistä on silloin valitulla
+alueella (zone), esimerkiksi työpaikalla. Viikonloppuisin ja silloin, kun lounasta ei ole,
+ilmoitusta ei tule.
+
+[![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-antell-lounas%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fantell_lounas%2Flunch_notification.yaml)
+
+1. Tee alue, jos sitä ei vielä ole: **Asetukset → Alueet, tunnisteet ja vyöhykkeet → Vyöhykkeet**.
+2. Tuo blueprint yllä olevalla napilla ja luo siitä automaatio.
+3. Valitse lounassensori, henkilöt, alue, kellonaika ja ilmoituspalvelu
+   (esim. `notify.mobile_app_oma_puhelin`). Halutessasi ilmoitukseen voi ottaa mukaan myös
+   lisukkeet ja jälkiruoat.
+
+Henkilön sijainti tulee Home Assistantin henkilöön liitetystä laitteesta, yleensä
+puhelimen Companion-sovelluksesta. Ilmoitusta napauttamalla aukeaa ravintolan sivu.
+
 ## Esimerkkikortti
 
 ```yaml
@@ -75,7 +93,8 @@ lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas
 Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
 Add it via HACS (custom repository, type *Integration*), then pick your city and restaurant.
 The sensor's state is today's main dishes; attributes contain the full day and week menus
-with diet labels. Data is scraped from the restaurant's public web page every two hours.
+with diet labels. A bundled automation blueprint can notify you of today's lunch at a
+chosen time (default 11:00) when you are in a chosen zone. Data is scraped from the restaurant's public web page every two hours.
 
 ## Kehitys
 

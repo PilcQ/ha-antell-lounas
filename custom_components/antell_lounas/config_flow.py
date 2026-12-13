@@ -19,6 +19,8 @@ from .api import AntellApiError, AntellClient
 from .const import CONF_CITY, CONF_RESTAURANT, CONF_RESTAURANT_NAME, DOMAIN, MANUAL
 from .parser import AntellParseError, normalize_restaurant
 
+EXAMPLE_URL = "https://antell.fi/lounas/helsinki/akavatalo/"
+
 
 def _dropdown(options: list[SelectOptionDict]) -> SelectSelector:
     return SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN))
@@ -115,5 +117,6 @@ class AntellConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="manual",
             data_schema=vol.Schema({vol.Required(CONF_RESTAURANT): str}),
+            description_placeholders={"example": EXAMPLE_URL},
             errors=errors,
         )

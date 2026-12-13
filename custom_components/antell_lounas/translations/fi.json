@@ -17,7 +17,7 @@
       },
       "manual": {
         "title": "Ravintolan sivun osoite",
-        "description": "Liitä ravintolan sivun osoite, esim. https://antell.fi/lounas/helsinki/akavatalo/",
+        "description": "Liitä ravintolan sivun osoite, esimerkiksi {example}",
         "data": {
           "restaurant": "Osoite"
         }
@@ -26,7 +26,7 @@
     "error": {
       "cannot_connect": "Yhteys antell.fi:hin epäonnistui.",
       "no_menu": "Sivulta ei löytynyt lounaslistaa.",
-      "invalid_url": "Osoitteen pitää olla muotoa https://antell.fi/lounas/<kaupunki>/<ravintola>/"
+      "invalid_url": "Osoitteen pitää olla Antell-ravintolan sivu, esimerkiksi {example}"
     },
     "abort": {
       "already_configured": "Tämä ravintola on jo lisätty."

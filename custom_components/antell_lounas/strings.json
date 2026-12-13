@@ -17,7 +17,7 @@
       },
       "manual": {
         "title": "Restaurant page address",
-        "description": "Paste the restaurant's page address, e.g. https://antell.fi/lounas/helsinki/akavatalo/",
+        "description": "Paste the restaurant's page address, for example {example}",
         "data": {
           "restaurant": "Address"
         }
@@ -26,7 +26,7 @@
     "error": {
       "cannot_connect": "Could not reach antell.fi.",
       "no_menu": "No lunch menu was found on the page.",
-      "invalid_url": "The address must look like https://antell.fi/lounas/<city>/<restaurant>/"
+      "invalid_url": "The address must be an Antell restaurant page, for example {example}"
     },
     "abort": {
       "already_configured": "This restaurant is already added."

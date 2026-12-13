@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Valitse kaupunki",
+        "description": "Valitse kaupunki, jossa Antell-lounasravintolasi on.",
+        "data": {
+          "city": "Kaupunki"
+        }
+      },
+      "restaurant": {
+        "title": "Valitse ravintola",
+        "description": "Antell-ravintolat: {city}.",
+        "data": {
+          "restaurant": "Ravintola"
+        }
+      },
+      "manual": {
+        "title": "Ravintolan sivun osoite",
+        "description": "Liitä ravintolan sivun osoite, esim. https://antell.fi/lounas/helsinki/akavatalo/",
+        "data": {
+          "restaurant": "Osoite"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yhteys antell.fi:hin epäonnistui.",
+      "no_menu": "Sivulta ei löytynyt lounaslistaa.",
+      "invalid_url": "Osoitteen pitää olla muotoa https://antell.fi/lounas/<kaupunki>/<ravintola>/"
+    },
+    "abort": {
+      "already_configured": "Tämä ravintola on jo lisätty."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today": {
+        "name": "Lounas tänään"
+      }
+    }
+  }
+}

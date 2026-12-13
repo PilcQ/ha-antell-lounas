@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose a city",
+        "description": "Choose the city of your Antell lunch restaurant.",
+        "data": {
+          "city": "City"
+        }
+      },
+      "restaurant": {
+        "title": "Choose a restaurant",
+        "description": "Antell restaurants in {city}.",
+        "data": {
+          "restaurant": "Restaurant"
+        }
+      },
+      "manual": {
+        "title": "Restaurant page address",
+        "description": "Paste the restaurant's page address, e.g. https://antell.fi/lounas/helsinki/akavatalo/",
+        "data": {
+          "restaurant": "Address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach antell.fi.",
+      "no_menu": "No lunch menu was found on the page.",
+      "invalid_url": "The address must look like https://antell.fi/lounas/<city>/<restaurant>/"
+    },
+    "abort": {
+      "already_configured": "This restaurant is already added."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today": {
+        "name": "Lunch today"
+      }
+    }
+  }
+}

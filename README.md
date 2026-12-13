@@ -1,0 +1,87 @@
+# Antell lounaslista – Home Assistant
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+
+Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa.
+*Shows today's lunch menu of an Antell lunch restaurant (Finland) in Home Assistant. English summary below.*
+
+> Tämä on epävirallinen yhteisöprojekti, eikä Antell ole tehnyt tai hyväksynyt sitä.
+
+## Asennus
+
+### HACS (suositeltu)
+
+1. HACS → kolme pistettä → **Custom repositories**.
+2. Lisää `https://github.com/PilcQ/ha-antell-lounas`, tyyppi **Integration**.
+3. Asenna **Antell lounaslista** ja käynnistä Home Assistant uudelleen.
+
+### Käsin
+
+Kopioi `custom_components/antell_lounas` Home Assistantin `config/custom_components/`-kansioon ja käynnistä uudelleen.
+
+## Käyttöönotto
+
+**Asetukset → Laitteet ja palvelut → Lisää integraatio → Antell lounaslista**
+
+1. Valitse kaupunki.
+2. Valitse kaupungin ravintola.
+
+Kaupungit ja ravintolat luetaan antell.fi:n valikosta, joten uudet ravintolat tulevat listaan itsestään.
+Jos ravintolaa ei löydy, valitse *Muu / Other (URL)* ja liitä ravintolan sivun osoite,
+esim. `https://antell.fi/lounas/helsinki/akavatalo/`. Ravintoloita voi lisätä useamman.
+
+## Sensori
+
+`sensor.<ravintola>_lounas_tanaan` (englanninkielisessä HA:ssa `..._lunch_today`)
+
+- **Tila**: päivän pääruoat pilkulla eroteltuna, esim. `Riistapyöryköitä, Lohipastaa, Itte tehtyjä kukkakaaliwingsejä`.
+  Viikonloppuna ja kun listaa ei ole: `Ei lounasta`. Tila vaihtuu puolenyön jälkeen.
+  Buffetravintoloissa pääruoat ovat ryhmä "Pääruoaksi". Annoslounasravintoloissa
+  (esim. Kotiruokalounas, Makumatka) mukana on kunkin linjan ensimmäinen ruoka.
+- **Attribuutit**:
+  - `price`: hinta
+  - `main_dishes`: pääruoat listana
+  - `groups`: päivän ryhmät ruokineen ja ruokavaliomerkintöineen (esim. `["A", "L", "M", "VEG"]`)
+  - `week_menu`: koko viikon lista
+  - `week`, `date`, `restaurant`, `url`
+
+## Esimerkkikortti
+
+```yaml
+type: markdown
+title: Lounas tänään
+content: >
+  {% set s = 'sensor.antell_akavatalo_lounas_tanaan' %}
+  {% for g in state_attr(s, 'groups') or [] %}
+  **{{ g.name }}**{% if g.price %} ({{ g.price }}){% endif %}
+  {% for d in g.dishes %}
+  - {{ d.name }} <small>{{ d.diets | join(', ') }}</small>
+  {% endfor %}
+  {% else %}
+  Ei lounasta tänään.
+  {% endfor %}
+  {% if state_attr(s, 'price') %}Hinta: {{ state_attr(s, 'price') }}{% endif %}
+```
+
+## Miten data haetaan
+
+Antellilla ei ole avointa rajapintaa. Integraatio lukee ravintolan julkisen sivun
+(`https://antell.fi/lounas/<kaupunki>/<ravintola>/`) kahden tunnin välein ja poimii
+viikon lounaslistan HTML:stä. Jos Antell muuttaa sivujensa rakennetta, jäsennin voi
+lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas/issues).
+
+## English
+
+Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
+Add it via HACS (custom repository, type *Integration*), then pick your city and restaurant.
+The sensor's state is today's main dishes; attributes contain the full day and week menus
+with diet labels. Data is scraped from the restaurant's public web page every two hours.
+
+## Kehitys
+
+```bash
+pip install -r requirements_test.txt
+pytest
+```
+
+Lisenssi: MIT

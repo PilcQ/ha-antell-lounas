@@ -1,6 +1,15 @@
 # Antell lounaslista – Home Assistant
 
+[![Validate](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml)
+[![Tests](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Release](https://img.shields.io/github/v/release/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/releases/latest)
+[![License](https://img.shields.io/github/license/PilcQ/ha-antell-lounas)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+[![Asennuksia](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&logoColor=white&label=asennuksia&cacheSeconds=15600&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.antell_lounas.total)](https://analytics.home-assistant.io/)
+[![Last commit](https://img.shields.io/github/last-commit/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/commits/main)
+[![Issues](https://img.shields.io/github/issues/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/issues)
+[![Stars](https://img.shields.io/github/stars/PilcQ/ha-antell-lounas?style=flat)](https://github.com/PilcQ/ha-antell-lounas/stargazers)
 
 Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa.
 *Shows today's lunch menu of an Antell lunch restaurant (Finland) in Home Assistant. English summary below.*

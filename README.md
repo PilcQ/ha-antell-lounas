@@ -78,6 +78,10 @@ ilmoituksen päivän lounaasta, jos joku valituista henkilöistä on silloin val
 alueella (zone), esimerkiksi työpaikalla. Viikonloppuisin ja silloin, kun lounasta ei ole,
 ilmoitusta ei tule.
 
+<img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/lounasilmoitus.png" alt="Esimerkki lounasilmoituksesta puhelimessa" width="450">
+
+*Esimerkki: ilmoitus puhelimessa klo 11.*
+
 [![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-antell-lounas%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fantell_lounas%2Flunch_notification.yaml)
 
 Integraatio asentaa blueprintin automaattisesti, kun se otetaan käyttöön, ja kertoo siitä

@@ -133,8 +133,10 @@ pip install -r requirements_test.txt
 pytest
 ```
 
-## Tue kehitystä
+## Tue kehitystä / Support
 
-Jos integraatiosta on sinulle hyötyä, voit tarjota kahvit: [buymeacoffee.com/pilcq](https://buymeacoffee.com/pilcq) ☕
+Jos integraatiosta on iloa, voit tarjota kahvit / *If you find this useful, you can buy me a coffee:*
+
+[![Buy me a coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=pilcq&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/pilcq)
 
 Lisenssi: MIT

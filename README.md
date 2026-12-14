@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://www.hacs.xyz/docs/marketplace/)
 [![Release](https://img.shields.io/github/v/release/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/releases/latest)
 [![License](https://img.shields.io/github/license/PilcQ/ha-antell-lounas)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
@@ -20,11 +20,26 @@ ilmoittaa siitä puhelimeesi, kun olet töissä ([lounasilmoitus](#ilmoitus-loun
 
 ## Asennus
 
-### HACS (suositeltu)
+### Marketplace (suositeltu, Home Assistant 2026.11 tai uudempi)
+
+Home Assistantissa on nykyään sisäänrakennettu **Marketplace** (aiemmin HACS), eikä mitään
+tarvitse asentaa ensin.
+
+1. Avaa **Asetukset → Marketplace**.
+2. Valitse oikeasta yläkulmasta **Add from link**.
+3. Kirjoita **GitHub link** -kenttään `PilcQ/ha-antell-lounas` ja valitse **Add**.
+   Jos GitHub-tiliä ei ole vielä yhdistetty, Marketplace pyytää yhdistämään sen ensin.
+4. Avaa listasta **Antell lounaslista**, valitse **Install** ja vahvista **Install**.
+
+Kun integraatio hyväksytään Marketplacen yleiseen katalogiin, sen löytää suoraan
+hakemalla, eikä linkkiä tarvita. Päivitykset tulevat kohtaan **Asetukset → Päivitykset**.
+Päivityksen jälkeen Home Assistant pyytää uudelleenkäynnistystä Korjaukset-kohdassa.
+
+### HACS (Home Assistant 2026.10 tai vanhempi)
 
 1. HACS → kolme pistettä → **Custom repositories**.
 2. Lisää `https://github.com/PilcQ/ha-antell-lounas`, tyyppi **Integration**.
-3. Asenna **Antell lounaslista** ja käynnistä Home Assistant uudelleen.
+3. Lataa **Antell lounaslista** ja käynnistä Home Assistant uudelleen.
 
 ### Käsin
 
@@ -106,7 +121,7 @@ lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas
 ## English
 
 Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
-Add it via HACS (custom repository, type *Integration*), then pick your city and restaurant.
+Install it from **Settings → Marketplace → Add from link** (`PilcQ/ha-antell-lounas`) on Home Assistant 2026.11+, or as a HACS custom repository on older versions, then pick your city and restaurant.
 The sensor's state is today's main dishes; attributes contain the full day and week menus
 with diet labels. A bundled automation blueprint can notify you of today's lunch at a
 chosen time (default 11:00) when you are in a chosen zone. Data is scraped from the restaurant's public web page every two hours.

@@ -146,3 +146,18 @@ def test_bundled_blueprint_matches_repo_copy() -> None:
     bundled = root / "custom_components/antell_lounas/blueprints/lunch_notification.yaml"
     published = root / "blueprints/automation/antell_lounas/lunch_notification.yaml"
     assert bundled.read_bytes() == published.read_bytes()
+
+
+async def test_card_registered(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from custom_components.antell_lounas.frontend import CARD_PATH, CARD_URL, async_register_card
+
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    with patch("homeassistant.components.frontend.add_extra_js_url") as add_js:
+        await async_register_card(hass)
+    paths = hass.http.async_register_static_paths.call_args.args[0]
+    assert paths[0].url_path == "/antell_lounas/antell-lounas-card.js"
+    assert paths[0].path == str(CARD_PATH) and CARD_PATH.exists()
+    add_js.assert_called_once_with(hass, CARD_URL)
+    assert CARD_URL.startswith("/antell_lounas/antell-lounas-card.js?v=")

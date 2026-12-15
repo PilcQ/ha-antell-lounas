@@ -12,9 +12,17 @@
 [![Stars](https://img.shields.io/github/stars/PilcQ/ha-antell-lounas?style=flat)](https://github.com/PilcQ/ha-antell-lounas/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa, ja halutessasi
-ilmoittaa siitä puhelimeesi, kun olet töissä ([lounasilmoitus](#ilmoitus-lounaasta-kun-olet-alueella)).
+Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantissa.
 *Shows today's lunch menu of an Antell lunch restaurant (Finland) in Home Assistant. English summary below.*
+
+**Mitä saat:**
+
+- 🍽️ [**Sensori**](#sensori): päivän pääruoat tilana, ja hinta, lisukkeet, ruokavaliot sekä koko viikko attribuuteissa
+- 🗂️ [**Lounaskortti**](#lounaskortti): kojelautakortti päivän listasta lisukkeineen ja hintoineen sekä viikon päivät, vaalea ja tumma teema
+- 🔔 [**Lounasilmoitus**](#ilmoitus-lounaasta-kun-olet-alueella): ilmoitus puhelimeen valittuna kellonaikana, kun olet töissä
+
+Kortti ja ilmoituksen automaatiopohja tulevat integraation mukana, joten niitä ei tarvitse asentaa erikseen.
+Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
 
 > Tämä on epävirallinen yhteisöprojekti, eikä Antell ole tehnyt tai hyväksynyt sitä.
 
@@ -51,6 +59,7 @@ Kopioi `custom_components/antell_lounas` Home Assistantin `config/custom_compone
 
 1. Valitse kaupunki.
 2. Valitse kaupungin ravintola.
+3. Lisää halutessasi [lounaskortti](#lounaskortti) kojelautaan ja luo [lounasilmoitus](#ilmoitus-lounaasta-kun-olet-alueella).
 
 Kaupungit ja ravintolat luetaan antell.fi:n valikosta, joten uudet ravintolat tulevat listaan itsestään.
 Jos ravintolaa ei löydy, valitse *Muu / Other (URL)* ja liitä ravintolan sivun osoite,
@@ -70,6 +79,28 @@ esim. `https://antell.fi/lounas/helsinki/akavatalo/`. Ravintoloita voi lisätä 
   - `groups`: päivän ryhmät ruokineen ja ruokavaliomerkintöineen (esim. `["A", "L", "M", "VEG"]`)
   - `week_menu`: koko viikon lista
   - `week`, `date`, `restaurant`, `url`
+
+## Lounaskortti
+
+Integraation mukana tulee kojelautakortti, joka näyttää päivän lounaan lisukkeineen,
+ruokavaliomerkintöineen ja hintoineen sekä viikon päivät. Päivää napauttamalla näet
+sen päivän listan, ja ruokaa napauttamalla aukeavat sensorin tiedot. Kortti seuraa
+Home Assistantin teemaa (vaalea ja tumma) ja kieltä (suomi tai englanti).
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/lounaskortti.png" alt="Antell lounaskortti vaaleassa ja tummassa teemassa" width="700">
+
+Lisää kortti kojelautaan: **Muokkaa → Lisää kortti → Antell lounaslista**. Korttia ei
+tarvitse asentaa erikseen eikä resurssia lisätä, sillä integraatio lataa sen itse.
+Asetukset voi valita kortin visuaalisessa editorissa tai YAML:lla:
+
+```yaml
+type: custom:antell-lounas-card
+entity: sensor.antell_akavatalo_lounas_tanaan
+show_side_dishes: true   # lisukkeet ja jälkiruoat (oletus true)
+show_diets: true         # ruokavaliomerkinnät (oletus true)
+show_week: true          # viikon päivät (oletus true)
+# title: Lounas         # oma otsikko ravintolan nimen tilalle
+```
 
 ## Ilmoitus lounaasta, kun olet alueella
 
@@ -97,7 +128,7 @@ Home Assistantin ilmoituksissa. Blueprintin voi myös tuoda käsin yllä olevall
 Henkilön sijainti tulee Home Assistantin henkilöön liitetystä laitteesta, yleensä
 puhelimen Companion-sovelluksesta. Ilmoitusta napauttamalla aukeaa ravintolan sivu.
 
-## Esimerkkikortti
+## Oma Markdown-kortti
 
 ```yaml
 type: markdown
@@ -125,10 +156,21 @@ lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas
 ## English
 
 Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
-Install it from **Settings → Marketplace → Add from link** (`PilcQ/ha-antell-lounas`) on Home Assistant 2026.11+, or as a HACS custom repository on older versions, then pick your city and restaurant.
-The sensor's state is today's main dishes; attributes contain the full day and week menus
-with diet labels. A bundled automation blueprint can notify you of today's lunch at a
-chosen time (default 11:00) when you are in a chosen zone. Data is scraped from the restaurant's public web page every two hours.
+
+- **Install:** on Home Assistant 2026.11+ go to **Settings → Marketplace → Add from link**, enter
+  `PilcQ/ha-antell-lounas` and select **Install**. On older versions add it as a HACS custom repository
+  (type *Integration*).
+- **Set up:** **Settings → Devices & services → Add integration → Antell lounaslista**, then pick your
+  city and restaurant.
+- **Sensor:** the state is today's main dishes; attributes hold the price, all dish groups with diet
+  labels and the whole week's menu.
+- **Card:** a bundled dashboard card (`custom:antell-lounas-card`, *Add card → Antell lunch menu*)
+  shows the day's menu with side dishes, diet labels and price, plus selectable week days. It follows
+  your theme and language. No resource needs to be added.
+- **Notification:** a bundled automation blueprint notifies you of today's lunch at a chosen time
+  (default 11:00) when you are in a chosen zone.
+
+Data is scraped from the restaurant's public web page every two hours.
 
 ## Kehitys
 

@@ -105,6 +105,14 @@ show_week: true          # viikon päivät (oletus true)
 # title: Lounas         # oma otsikko ravintolan nimen tilalle
 ```
 
+**Jos kortin tilalla lukee "Configuration error" tai "Custom element doesn't exist"**,
+selain tai mobiilisovellus käyttää vielä vanhaa välimuistissa olevaa käyttöliittymää,
+jossa korttia ei ole ladattu. Käynnistä Home Assistant uudelleen asennuksen tai
+päivityksen jälkeen ja lataa sivu uudelleen (tietokoneella Ctrl+F5). iPhonen ja Androidin
+Home Assistant -sovelluksessa: **Asetukset → Companion App → Vianetsintä → Tyhjennä
+käyttöliittymän välimuisti** (*Settings → Companion App → Debugging → Reset frontend
+cache*) ja sulje sovellus kokonaan ennen kuin avaat sen uudelleen.
+
 ## Ilmoitus lounaasta, kun olet alueella
 
 Mukana on automaatio-blueprint, joka lähettää valittuna kellonaikana (oletus 11:00)
@@ -169,7 +177,9 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   dish groups with diet labels and the whole week's menu.
 - **Card:** a bundled dashboard card (`custom:antell-lounas-card`, *Add card → Antell lunch menu*)
   shows the day's menu with side dishes, diet labels, price and lunch serving hours, plus selectable week days. It follows
-  your theme and language. No resource needs to be added.
+  your theme and language. No resource needs to be added. If the card shows "Configuration error"
+  after installing or updating, restart Home Assistant and reload the page; in the mobile app use
+  *Settings → Companion App → Debugging → Reset frontend cache*.
 - **Notification:** a bundled automation blueprint notifies you of today's lunch at a chosen time
   (default 11:00) when you are in a chosen zone.
 

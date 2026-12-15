@@ -1,5 +1,10 @@
 # Muutosloki / Changelog
 
+## 0.2.2 – 2026-12-15
+
+- Kortti ei enää näytä "Configuration error" -virhettä, jos sensoria ei ole valittu, vaan pyytää valitsemaan sen.
+- README: ohje, jos kortti ei näy mobiilisovelluksessa (välimuistin tyhjennys).
+
 ## 0.2.1 – 2026-12-15
 
 - Lounasaika luetaan ravintolan sivulta: sensorin uudet attribuutit `lunch_hours` (tänään) ja

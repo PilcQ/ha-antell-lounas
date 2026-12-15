@@ -9,7 +9,7 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.2.1";
+const CARD_VERSION = "0.2.2";
 
 const STRINGS = {
   fi: {
@@ -118,10 +118,9 @@ class AntellLounasCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config || !config.entity) {
-      throw new Error("entity is required");
-    }
-    this._config = { show_side_dishes: true, show_diets: true, show_week: true, ...config };
+    // Ei heitetä virhettä puuttuvasta sensorista: kortti pyytää valitsemaan sen,
+    // jolloin Home Assistant ei näytä "Configuration error" -korttia.
+    this._config = { show_side_dishes: true, show_diets: true, show_week: true, ...(config || {}) };
     this._lastKey = null;
     this._render();
   }

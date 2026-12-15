@@ -71,6 +71,8 @@ async def test_sensor_today_and_midnight(hass: HomeAssistant, aioclient_mock, fr
     assert state.attributes["price"] == "13,90 €"
     assert state.attributes["date"] == "2026-12-14"
     assert len(state.attributes["week_menu"]) == 2
+    assert state.attributes["lunch_hours"] == "10.45 – 13.30"
+    assert state.attributes["lunch_hours_week"][1]["days"] == "Pe"
 
     freezer.move_to("2026-12-15 00:00:06+02:00")
     async_fire_time_changed(hass)

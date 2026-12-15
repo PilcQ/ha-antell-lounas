@@ -93,4 +93,6 @@ class AntellTodaySensor(CoordinatorEntity[AntellCoordinator], SensorEntity):
             attrs["main_dishes"] = menu.main_dishes
             attrs["groups"] = [g.as_dict() for g in menu.groups]
         attrs["week_menu"] = [d.as_dict() for d in week.days] if week else []
+        attrs["lunch_hours"] = week.hours_for(dt_util.now().date()) if week else None
+        attrs["lunch_hours_week"] = week.lunch_hours if week else []
         return attrs

@@ -1,5 +1,12 @@
 # Muutosloki / Changelog
 
+## 0.2.1 – 2026-12-15
+
+- Lounasaika luetaan ravintolan sivulta: sensorin uudet attribuutit `lunch_hours` (tänään) ja
+  `lunch_hours_week` (viikonpäivittäin).
+- Lounaskortti näyttää lounasajan otsikossa ravintolan nimen alla, valitun päivän mukaan
+  (esim. perjantaina eri aika).
+
 ## 0.2.0 – 2026-12-15
 
 - **Uusi: lounaskortti** (`custom:antell-lounas-card`). Näyttää päivän lounaan lisukkeineen,

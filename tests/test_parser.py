@@ -103,3 +103,24 @@ def test_cities():
 )
 def test_normalize(value, expected):
     assert parser.normalize_restaurant(value) == expected
+
+
+def test_lunch_hours():
+    week = parser.parse_menu_html(load("akavatalo_buffet.html"))
+    assert week.lunch_hours == [
+        {"days": "Ma – To", "hours": "10.45 – 13.30", "weekdays": [0, 1, 2, 3]},
+        {"days": "Pe", "hours": "10.45 – 13.00", "weekdays": [4]},
+    ]
+    assert week.hours_for(date(2026, 12, 15)) == "10.45 – 13.30"
+    assert week.hours_for(date(2026, 12, 18)) == "10.45 – 13.00"
+    assert week.hours_for(date(2026, 12, 19)) is None
+    # Sivu ilman lounasaikoja
+    assert parser.parse_menu_html(load("round_specials.html")).lunch_hours == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("Ma – Pe", [0, 1, 2, 3, 4]), ("Pe", [4]), ("Ma, Ke", [0, 2]), ("Ma - To", [0, 1, 2, 3]), ("La – Su", [5, 6])],
+)
+def test_parse_days(text, expected):
+    assert parser._parse_days(text) == expected

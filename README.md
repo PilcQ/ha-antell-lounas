@@ -78,12 +78,15 @@ esim. `https://antell.fi/lounas/helsinki/akavatalo/`. Ravintoloita voi lisätä 
   - `main_dishes`: pääruoat listana
   - `groups`: päivän ryhmät ruokineen ja ruokavaliomerkintöineen (esim. `["A", "L", "M", "VEG"]`)
   - `week_menu`: koko viikon lista
+  - `lunch_hours`: tämän päivän lounasaika, esim. `10.45 – 13.30` (ravintolan sivulta)
+  - `lunch_hours_week`: lounasajat viikonpäivittäin
   - `week`, `date`, `restaurant`, `url`
 
 ## Lounaskortti
 
 Integraation mukana tulee kojelautakortti, joka näyttää päivän lounaan lisukkeineen,
-ruokavaliomerkintöineen ja hintoineen sekä viikon päivät. Päivää napauttamalla näet
+ruokavaliomerkintöineen ja hintoineen sekä viikon päivät. Otsikkopalkissa näkyvät ravintolan
+nimi, lounasaika (esim. *Lounas 10.45–13.30*) ja hinta. Päivää napauttamalla näet
 sen päivän listan, ja ruokaa napauttamalla aukeavat sensorin tiedot. Kortti seuraa
 Home Assistantin teemaa (vaalea ja tumma) ja kieltä (suomi tai englanti).
 
@@ -162,10 +165,10 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   (type *Integration*).
 - **Set up:** **Settings → Devices & services → Add integration → Antell lounaslista**, then pick your
   city and restaurant.
-- **Sensor:** the state is today's main dishes; attributes hold the price, all dish groups with diet
-  labels and the whole week's menu.
+- **Sensor:** the state is today's main dishes; attributes hold the price, lunch serving hours, all
+  dish groups with diet labels and the whole week's menu.
 - **Card:** a bundled dashboard card (`custom:antell-lounas-card`, *Add card → Antell lunch menu*)
-  shows the day's menu with side dishes, diet labels and price, plus selectable week days. It follows
+  shows the day's menu with side dishes, diet labels, price and lunch serving hours, plus selectable week days. It follows
   your theme and language. No resource needs to be added.
 - **Notification:** a bundled automation blueprint notifies you of today's lunch at a chosen time
   (default 11:00) when you are in a chosen zone.

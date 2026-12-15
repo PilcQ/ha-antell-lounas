@@ -9,13 +9,14 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.2.0";
+const CARD_VERSION = "0.2.1";
 
 const STRINGS = {
   fi: {
     name: "Antell lounaslista",
     description: "Päivän lounas lisukkeineen ja hintoineen sekä viikon lista.",
     today: "Tänään",
+    lunch: "Lounas",
     tomorrow: "Huomenna",
     week: "Viikko",
     no_lunch: "Ei lounasta tänä päivänä",
@@ -38,6 +39,7 @@ const STRINGS = {
     name: "Antell lunch menu",
     description: "Today's lunch with side dishes and price, plus the week's menu.",
     today: "Today",
+    lunch: "Lunch",
     tomorrow: "Tomorrow",
     week: "Week",
     no_lunch: "No lunch on this day",
@@ -212,6 +214,7 @@ class AntellLounasCard extends HTMLElement {
     let body;
     let headerName = this._config.title || "Antell";
     let chip = "";
+    let subtitle = "";
     let footer = "";
 
     if (!hass) {
@@ -229,6 +232,12 @@ class AntellLounasCard extends HTMLElement {
       const day = week.find((d) => d.date === this._selected);
       const price = day?.price || (day?.groups || []).map((g) => g.price).find(Boolean);
       if (price) chip = `<span class="chip">${esc(price)}</span>`;
+      const weekday = (localDate(this._selected).getDay() + 6) % 7;
+      const hours = (a.lunch_hours_week || []).find((h) => (h.weekdays || []).includes(weekday))?.hours;
+      if (hours) {
+        const shown = lang(hass) === "fi" ? hours : hours.replace(/(\d{1,2})\.(\d{2})/g, "$1:$2");
+        subtitle = `<span class="hours">${esc(t(hass, "lunch"))} ${esc(shown.replace(/\s*[–-]\s*/, "–"))}</span>`;
+      }
 
       const label = this._dayLabel(this._selected, today);
       const dayTitle = `<div class="day-title"><span class="rel">${esc(label.rel || label.weekday)}</span>
@@ -263,7 +272,7 @@ class AntellLounasCard extends HTMLElement {
       <ha-card>
         <div class="header" data-more-info>
           <svg viewBox="0 0 24 24" class="icon"><path d="${ICON_FORK}"/></svg>
-          <span class="name">${esc(headerName)}</span>${chip}
+          <span class="titles"><span class="name">${esc(headerName)}</span>${subtitle}</span>${chip}
         </div>
         <div class="content">${body}</div>
         ${footer}
@@ -290,7 +299,9 @@ class AntellLounasCard extends HTMLElement {
         clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 0 100%);
       }
       .icon { width: 22px; height: 22px; fill: currentColor; flex: none; }
-      .name { font-size: 1.2em; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .titles { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+      .name { font-size: 1.2em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .hours { font-size: 0.85em; opacity: 0.9; margin-top: 1px; white-space: nowrap; }
       .chip {
         background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.45);
         border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: 0.9em; white-space: nowrap;

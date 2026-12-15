@@ -92,6 +92,14 @@ class WeekMenu:
     start: date | None
     end: date | None
     days: list[DayMenu] = field(default_factory=list)
+    lunch_hours: list[dict] = field(default_factory=list)
+
+    def hours_for(self, day: date) -> str | None:
+        """Lounasaika annettuna päivänä, esim. "10.45 – 13.30"."""
+        for entry in self.lunch_hours:
+            if day.weekday() in entry["weekdays"]:
+                return entry["hours"]
+        return None
 
     def for_date(self, day: date) -> DayMenu | None:
         for menu in self.days:
@@ -137,6 +145,37 @@ def _parse_group(item: Tag) -> MenuGroup | None:
     return MenuGroup(name=name, price=price, dishes=dishes)
 
 
+_FI_DAYS = ["ma", "ti", "ke", "to", "pe", "la", "su"]
+
+
+def _parse_days(text: str) -> list[int]:
+    """Muuntaa esim. "Ma – To" tai "Ma, Ke" viikonpäivien indekseiksi (ma = 0)."""
+    result: list[int] = []
+    for part in re.split(r"[,&]|\bja\b", text.lower()):
+        names = [n for n in re.findall(r"[a-zåäö]+", part) if n[:2] in _FI_DAYS]
+        if not names:
+            continue
+        first = _FI_DAYS.index(names[0][:2])
+        last = _FI_DAYS.index(names[-1][:2]) if re.search(r"[–—-]", part) else first
+        result.extend(range(first, last + 1) if last >= first else [first])
+    return sorted(set(result))
+
+
+def parse_lunch_hours(soup: BeautifulSoup) -> list[dict]:
+    """Lounasajat ravintolasivun aukioloajoista (lohko .opening-times--lounas)."""
+    box = soup.select_one(".opening-times--lounas")
+    if box is None:
+        return []
+    entries = []
+    for row in box.select(".post-meta__item--opening-time"):
+        days = _text(row.select_one(".dates"))
+        hours = _text(row.select_one(".hours"))
+        if not days or not hours:
+            continue
+        entries.append({"days": days, "hours": hours, "weekdays": _parse_days(days)})
+    return entries
+
+
 def parse_menu_html(html: str) -> WeekMenu:
     """Jäsentää ravintolasivun HTML:n viikon lounaslistaksi."""
     soup = BeautifulSoup(html, "html.parser")
@@ -159,7 +198,13 @@ def parse_menu_html(html: str) -> WeekMenu:
         start, end = parse_date_range(range_text)
         monday = start - timedelta(days=start.weekday())
 
-    week = WeekMenu(restaurant=restaurant, week_title=week_title, start=start, end=end)
+    week = WeekMenu(
+        restaurant=restaurant,
+        week_title=week_title,
+        start=start,
+        end=end,
+        lunch_hours=parse_lunch_hours(soup),
+    )
     if monday is None:
         return week
 

@@ -2,5 +2,7 @@
   "name": "Antell lounaslista",
   "country": "FI",
   "homeassistant": "2024.12.0",
-  "render_readme": true
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "antell_lounas.zip"
 }

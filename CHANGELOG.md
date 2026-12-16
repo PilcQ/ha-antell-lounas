@@ -1,5 +1,12 @@
 # Muutosloki / Changelog
 
+## 0.2.3 – 2026-12-16
+
+- Jokaiseen releaseen liitetään automaattisesti ladattava `antell_lounas.zip` (integraatio ja
+  lounaskortti) sekä erillinen `antell-lounas-card.js`. Marketplace asentaa integraation nyt
+  release-paketista, joten latausmäärä kasvaa Marketplacessa.
+- README: latausmäärä-badge.
+
 ## 0.2.2 – 2026-12-15
 
 - Kortti ei enää näytä "Configuration error" -virhettä, jos sensoria ei ole valittu, vaan pyytää valitsemaan sen.

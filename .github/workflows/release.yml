@@ -1,11 +1,13 @@
 name: Release
 
-# Pushaa tagi vX.Y.Z, niin release luodaan automaattisesti (tiedote tiedostosta
-# .github/release-notes/vX.Y.Z.md, jos se on olemassa). Myös käsin GitHubissa
-# julkaistuun releaseen liitetään tiedostot. Marketplace asentaa antell_lounas.zip-
-# tiedoston, ja sen latauksista kertyy latauslaskuri.
+# Kun mainiin tulee uusi versio (manifest.jsonin version, jolle ei ole vielä releasea),
+# release vX.Y.Z luodaan automaattisesti. Samoin tagin vX.Y.Z push. Tiedote luetaan
+# tiedostosta .github/release-notes/vX.Y.Z.md, jos se on olemassa. Käsin GitHubissa
+# julkaistuun releaseen liitetään samat tiedostot. Marketplace asentaa
+# antell_lounas.zip-tiedoston, ja sen latauksista kertyy latauslaskuri.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   release:
     types: [published]
@@ -21,14 +23,34 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
 
+      - name: Päättele tagi
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "branch" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TAG="v$(jq -r .version custom_components/antell_lounas/manifest.json)"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Release $TAG on jo olemassa, ei tehdä mitään."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "create=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TAG="$GITHUB_REF_NAME"
+            echo "create=true" >> "$GITHUB_OUTPUT"
+          else
+            TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
       - name: Tarkista, että versiot vastaavat tagia
+        if: steps.tag.outputs.skip != 'true'
         run: |
           V="${TAG#v}"
           M=$(jq -r .version custom_components/antell_lounas/manifest.json)
@@ -41,6 +63,7 @@ jobs:
           fi
 
       - name: Paketoi integraatio ja kortti
+        if: steps.tag.outputs.skip != 'true'
         run: |
           cd custom_components/antell_lounas
           zip -r "$GITHUB_WORKSPACE/antell_lounas.zip" . -x '__pycache__/*' '*/__pycache__/*'
@@ -48,7 +71,7 @@ jobs:
           cd "$GITHUB_WORKSPACE" && unzip -l antell_lounas.zip
 
       - name: Luo release tagista
-        if: github.event_name == 'push'
+        if: steps.tag.outputs.create == 'true' && steps.tag.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,10 +80,10 @@ jobs:
           PRE=""
           case "$TAG" in *-*) PRE="--prerelease";; esac
           gh release create "$TAG" antell_lounas.zip antell-lounas-card.js \
-            --title "$TAG" --verify-tag $PRE "${ARGS[@]}"
+            --title "$TAG" --target "$GITHUB_SHA" $PRE "${ARGS[@]}"
 
       - name: Liitä tiedostot olemassa olevaan releaseen
-        if: github.event_name != 'push'
+        if: steps.tag.outputs.create != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" antell_lounas.zip antell-lounas-card.js --clobber

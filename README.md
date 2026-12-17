@@ -66,6 +66,9 @@ Kaupungit ja ravintolat luetaan antell.fi:n valikosta, joten uudet ravintolat tu
 Jos ravintolaa ei löydy, valitse *Muu / Other (URL)* ja liitä ravintolan sivun osoite,
 esim. `https://antell.fi/lounas/helsinki/akavatalo/`. Ravintoloita voi lisätä useamman.
 
+Ravintolan voi vaihtaa integraatiomerkinnän valikosta (⋮) kohdasta **Uudelleenmääritä**. Sensorin id
+säilyy, joten automaatiot ja kortit toimivat edelleen. Id:ssä voi siksi näkyä vanhan ravintolan nimi.
+
 ## Sensori
 
 `sensor.<ravintola>_lounas_tanaan` (englanninkielisessä HA:ssa `..._lunch_today`)
@@ -165,6 +168,27 @@ Antellilla ei ole avointa rajapintaa. Integraatio lukee ravintolan julkisen sivu
 viikon lounaslistan HTML:stä. Jos Antell muuttaa sivujensa rakennetta, jäsennin voi
 lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas/issues).
 
+## Vianetsintä
+
+| Ongelma | Mitä tehdä |
+|---|---|
+| "Yhteys antell.fi:hin epäonnistui" | Tarkista verkkoyhteys ja se, että ravintolan sivu avautuu selaimessa. |
+| "Sivulta ei löytynyt lounaslistaa" | Ravintola ei ehkä ole julkaissut viikon listaa. Yritä myöhemmin uudelleen. |
+| Tila on "Ei lounasta" arkipäivänä | Listaa ei ole sille päivälle, esimerkiksi loma-aikana. Tarkista ravintolan sivu. |
+| Kortti ei näy tai näyttää virhettä | Katso ohje kohdasta [Lounaskortti](#lounaskortti). |
+
+Ongelmailmoitukseen kannattaa liittää vianmääritystiedot: integraatiomerkinnän valikko (⋮) →
+**Lataa diagnostiikka**. Tiedostossa on valitsemasi ravintola ja sen viikon lista. Ilmoita ongelmasta
+[GitHubissa](https://github.com/PilcQ/ha-antell-lounas/issues).
+
+## Poistaminen
+
+1. Poista lounaskortit kojelaudoilta ja lounasilmoituksen automaatio.
+2. **Asetukset → Laitteet ja palvelut → Antell lounaslista**: poista jokainen ravintola valikosta (⋮) kohdasta **Poista**.
+3. Poista integraatio Marketplacesta. Jos asensit sen käsin, poista kansio `config/custom_components/antell_lounas`.
+4. Poista halutessasi myös automaatiopohja kohdasta **Asetukset → Automaatiot ja skenaariot → Blueprintit**.
+5. Käynnistä Home Assistant uudelleen.
+
 ## English
 
 Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
@@ -173,7 +197,8 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   `PilcQ/ha-antell-lounas` and select **Install**. On older versions add it as a HACS custom repository
   (type *Integration*).
 - **Set up:** **Settings → Devices & services → Add integration → Antell lounaslista**, then pick your
-  city and restaurant.
+  city and restaurant. To switch restaurants later, pick **Reconfigure** from the entry's menu; the
+  entity ID stays the same.
 - **Sensor:** the state is today's main dishes; attributes hold the price, lunch serving hours, all
   dish groups with diet labels and the whole week's menu.
 - **Card:** a bundled dashboard card (`custom:antell-lounas-card`, *Add card → Antell lunch menu*)
@@ -194,6 +219,8 @@ pytest
 ```
 
 ## Tue kehitystä / Support
+
+Viat ja toiveet / *Bugs and ideas:* [GitHub Issues](https://github.com/PilcQ/ha-antell-lounas/issues)
 
 Jos integraatiosta on iloa, voit tarjota kahvit / *If you find this useful, you can buy me a coffee:*
 

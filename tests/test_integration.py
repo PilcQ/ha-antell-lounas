@@ -1,5 +1,6 @@
 """Home Assistant -tason testit (vaativat pytest-homeassistant-custom-component)."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -8,9 +9,12 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.antell_lounas.const import DOMAIN, MANUAL
+from custom_components.antell_lounas.diagnostics import async_get_config_entry_diagnostics
+from custom_components.antell_lounas.parser import parse_cities
 
 FIXTURES = Path(__file__).parent / "fixtures"
 BUFFET = (FIXTURES / "akavatalo_buffet.html").read_text(encoding="utf-8")
@@ -101,6 +105,11 @@ async def test_config_flow_duplicate_aborts(hass: HomeAssistant, aioclient_mock)
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
 
 
+def normalize_list(html: str) -> list[tuple[str, str, str]]:
+    """(kaupunki, ravintolan avain, nimi) jokaisesta valikon ravintolasta."""
+    return [(c, k, n) for c, city in parse_cities(html).items() for k, n in city["restaurants"].items()]
+
+
 async def _setup_entry(hass, aioclient_mock):
     aioclient_mock.get(URL, text=BUFFET)
     entry = MockConfigEntry(domain=DOMAIN, unique_id="helsinki/akavatalo", data={"restaurant": "helsinki/akavatalo", "restaurant_name": "Antell Akavatalo"})
@@ -163,3 +172,70 @@ async def test_card_registered(hass: HomeAssistant) -> None:
     assert paths[0].path == str(CARD_PATH) and CARD_PATH.exists()
     add_js.assert_called_once_with(hass, CARD_URL)
     assert CARD_URL.startswith("/antell_lounas/antell-lounas-card.js?v=")
+
+
+async def test_reconfigure_keeps_entity_id(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = await _setup_entry(hass, aioclient_mock)
+    registry = er.async_get(hass)
+    (before,) = er.async_entries_for_config_entry(registry, entry.entry_id)
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    cities = normalize_list(LIST)
+    city, new_key, new_name = next(
+        (city, key, name) for city, key, name in cities if key != "helsinki/akavatalo"
+    )
+    aioclient_mock.get("https://antell.fi/", text=LIST)
+    aioclient_mock.get(f"https://antell.fi/lounas/{new_key}/", text=BUFFET)
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "user"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"city": city})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"restaurant": new_key})
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert entry.unique_id == new_key and entry.title == new_name
+    assert dict(entry.data) == {"restaurant": new_key, "restaurant_name": new_name}
+    (after,) = er.async_entries_for_config_entry(registry, entry.entry_id)
+    assert after.entity_id == before.entity_id and after.unique_id == f"{new_key}_today"
+    (moved,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert moved.id == device.id and moved.name == new_name
+    assert hass.states.get(after.entity_id).attributes["url"] == f"https://antell.fi/lounas/{new_key}/"
+
+
+async def test_reconfigure_same_and_taken(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = await _setup_entry(hass, aioclient_mock)
+    aioclient_mock.get("https://antell.fi/", text=LIST)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"city": "helsinki"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"restaurant": "helsinki/akavatalo"})
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+
+    city, taken, _ = next(c for c in normalize_list(LIST) if c[1] != "helsinki/akavatalo")
+    MockConfigEntry(domain=DOMAIN, unique_id=taken, data={"restaurant": taken}).add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"city": city})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"restaurant": taken})
+    assert result["reason"] == "already_configured"
+    assert entry.unique_id == "helsinki/akavatalo"
+
+
+async def test_diagnostics(hass: HomeAssistant, aioclient_mock) -> None:
+    entry = await _setup_entry(hass, aioclient_mock)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["restaurant"] == "helsinki/akavatalo"
+    assert result["last_error"] is None and len(result["days"]) == 2
+    json.dumps(result)
+
+
+def test_translations_have_the_same_keys() -> None:
+    def keys(value, prefix=""):
+        if not isinstance(value, dict):
+            return {prefix}
+        return {k for name, item in value.items() for k in keys(item, f"{prefix}.{name}")}
+
+    folder = Path(__file__).parent.parent / "custom_components" / DOMAIN / "translations"
+    english, finnish = (keys(json.loads((folder / f"{x}.json").read_text(encoding="utf-8"))) for x in ("en", "fi"))
+    assert english == finnish

@@ -18,6 +18,9 @@ from .const import CONF_RESTAURANT, CONF_RESTAURANT_NAME, DOMAIN
 from .coordinator import AntellCoordinator
 from .parser import DayMenu, restaurant_url
 
+# Koordinaattori hakee tiedot kaikille entiteeteille.
+PARALLEL_UPDATES = 0
+
 MAX_STATE_LENGTH = 255
 NO_LUNCH = "Ei lounasta"
 

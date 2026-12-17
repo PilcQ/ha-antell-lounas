@@ -53,6 +53,8 @@ async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, in_zone: l
     freezer.move_to("2026-12-14 11:00:01+02:00")
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
+    # Pysäytetään automaatio, ettei seuraavan päivän ajastin jää päälle testin jälkeen.
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
     return calls
 
 

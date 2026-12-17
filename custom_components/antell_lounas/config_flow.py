@@ -6,7 +6,8 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -43,8 +44,10 @@ class AntellConfigFlow(ConfigFlow, domain=DOMAIN):
         return None
 
     async def _create(self, key: str, errors: dict[str, str]) -> ConfigFlowResult | None:
+        entry = self._get_reconfigure_entry() if self.source == SOURCE_RECONFIGURE else None
         await self.async_set_unique_id(key)
-        self._abort_if_unique_id_configured()
+        if entry is None or entry.unique_id != key:
+            self._abort_if_unique_id_configured()
         try:
             menu = await self._client().week_menu(key)
         except AntellApiError:
@@ -54,9 +57,32 @@ class AntellConfigFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = "no_menu"
             return None
         name = self._restaurant_name(key) or menu.restaurant or key
-        return self.async_create_entry(
-            title=name, data={CONF_RESTAURANT: key, CONF_RESTAURANT_NAME: name}
-        )
+        data = {CONF_RESTAURANT: key, CONF_RESTAURANT_NAME: name}
+        if entry is None:
+            return self.async_create_entry(title=name, data=data)
+        if entry.unique_id != key:
+            self._move_registry_entries(entry.entry_id, entry.unique_id, key)
+        return self.async_update_reload_and_abort(entry, unique_id=key, title=name, data=data)
+
+    def _move_registry_entries(self, entry_id: str, old_key: str | None, new_key: str) -> None:
+        """Siirrä laite ja sensori uudelle ravintolalle.
+
+        Ravintola on osa tunnisteita. Siirrossa entiteetin id säilyy, joten automaatiot
+        ja kortit toimivat edelleen.
+        """
+        entities = er.async_get(self.hass)
+        for entity in er.async_entries_for_config_entry(entities, entry_id):
+            suffix = entity.unique_id.removeprefix(f"{old_key}_")
+            entities.async_update_entity(entity.entity_id, new_unique_id=f"{new_key}_{suffix}")
+        devices = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(devices, entry_id):
+            devices.async_update_device(device.id, new_identifiers={(DOMAIN, new_key)})
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Vaihda ravintola: samat vaiheet kuin lisättäessä."""
+        return await self.async_step_user()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Vaihe 1: kaupunki."""

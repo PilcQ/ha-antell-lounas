@@ -1,5 +1,14 @@
 # Muutosloki / Changelog
 
+## 0.3.0 – 2026-12-17
+
+- Ravintolan voi vaihtaa lisäämättä integraatiota uudelleen: integraatiomerkinnän valikosta
+  **Uudelleenmääritä**. Sensorin id säilyy, joten automaatiot ja kortit toimivat edelleen.
+- Vianmääritystiedot voi ladata ongelman ilmoittamista varten.
+- Asennuksen kentissä on nyt ohjetekstit.
+- README: vianetsintä ja poisto-ohje.
+- Tarpeeton `strings.json` poistettu. Testit ajetaan nyt myös Python 3.14:llä.
+
 ## 0.2.3 – 2026-12-16
 
 - Jokaiseen releaseen liitetään automaattisesti ladattava `antell_lounas.zip` (integraatio ja

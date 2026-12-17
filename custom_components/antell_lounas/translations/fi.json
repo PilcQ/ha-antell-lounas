@@ -6,6 +6,9 @@
         "description": "Valitse kaupunki, jossa Antell-lounasravintolasi on.",
         "data": {
           "city": "Kaupunki"
+        },
+        "data_description": {
+          "city": "Antell-ravintolat ryhmitellään kaupungin mukaan. Jos omasi puuttuu, valitse Muu ja liitä sivun osoite."
         }
       },
       "restaurant": {
@@ -13,6 +16,9 @@
         "description": "Antell-ravintolat: {city}.",
         "data": {
           "restaurant": "Ravintola"
+        },
+        "data_description": {
+          "restaurant": "Jokaisesta ravintolasta tulee oma laite ja sensori."
         }
       },
       "manual": {
@@ -20,6 +26,9 @@
         "description": "Liitä ravintolan sivun osoite, esimerkiksi {example}",
         "data": {
           "restaurant": "Osoite"
+        },
+        "data_description": {
+          "restaurant": "Kopioi osoite selaimesta, kun ravintolan lounassivu on auki."
         }
       }
     },
@@ -29,7 +38,8 @@
       "invalid_url": "Osoitteen pitää olla Antell-ravintolan sivu, esimerkiksi {example}"
     },
     "abort": {
-      "already_configured": "Tämä ravintola on jo lisätty."
+      "already_configured": "Tämä ravintola on jo lisätty.",
+      "reconfigure_successful": "Ravintola vaihdettiin."
     }
   },
   "entity": {

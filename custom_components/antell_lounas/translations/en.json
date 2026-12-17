@@ -6,6 +6,9 @@
         "description": "Choose the city of your Antell lunch restaurant.",
         "data": {
           "city": "City"
+        },
+        "data_description": {
+          "city": "Antell restaurants are grouped by city. If yours is missing, choose Other and paste the page address."
         }
       },
       "restaurant": {
@@ -13,6 +16,9 @@
         "description": "Antell restaurants in {city}.",
         "data": {
           "restaurant": "Restaurant"
+        },
+        "data_description": {
+          "restaurant": "Each restaurant becomes its own device and sensor."
         }
       },
       "manual": {
@@ -20,6 +26,9 @@
         "description": "Paste the restaurant's page address, for example {example}",
         "data": {
           "restaurant": "Address"
+        },
+        "data_description": {
+          "restaurant": "Copy the address from your browser with the restaurant's lunch page open."
         }
       }
     },
@@ -29,7 +38,8 @@
       "invalid_url": "The address must be an Antell restaurant page, for example {example}"
     },
     "abort": {
-      "already_configured": "This restaurant is already added."
+      "already_configured": "This restaurant is already added.",
+      "reconfigure_successful": "The restaurant was changed."
     }
   },
   "entity": {

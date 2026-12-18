@@ -236,9 +236,8 @@ def parse_menu_html(html: str) -> WeekMenu:
     return week
 
 
-def parse_restaurant_list(html: str) -> dict[str, str]:
+def parse_restaurant_list(soup: BeautifulSoup) -> dict[str, str]:
     """Poimii etusivun valikosta ravintolat: {"kaupunki/slug": "Antell X"}."""
-    soup = BeautifulSoup(html, "html.parser")
     restaurants: dict[str, str] = {}
     for link in soup.find_all("a", href=True):
         match = _RESTAURANT_PATH_RE.match(link["href"].strip())
@@ -280,7 +279,7 @@ def parse_cities(html: str) -> dict[str, dict[str, str]]:
                 menu_city.setdefault(f"{match.group(1)}/{match.group(2)}", city)
 
     cities: dict[str, dict] = {}
-    for key, name in parse_restaurant_list(html).items():
+    for key, name in parse_restaurant_list(soup).items():
         city = menu_city.get(key, key.split("/", 1)[0])
         entry = cities.setdefault(
             city,

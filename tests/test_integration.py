@@ -105,9 +105,12 @@ async def test_config_flow_duplicate_aborts(hass: HomeAssistant, aioclient_mock)
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
 
 
-def normalize_list(html: str) -> list[tuple[str, str, str]]:
-    """(kaupunki, ravintolan avain, nimi) jokaisesta valikon ravintolasta."""
-    return [(c, k, n) for c, city in parse_cities(html).items() for k, n in city["restaurants"].items()]
+# (kaupunki, ravintolan avain, nimi) jokaisesta valikon ravintolasta
+RESTAURANTS = [
+    (city, key, name)
+    for city, data in parse_cities(LIST).items()
+    for key, name in data["restaurants"].items()
+]
 
 
 async def _setup_entry(hass, aioclient_mock):
@@ -179,7 +182,7 @@ async def test_reconfigure_keeps_entity_id(hass: HomeAssistant, aioclient_mock) 
     registry = er.async_get(hass)
     (before,) = er.async_entries_for_config_entry(registry, entry.entry_id)
     (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    cities = normalize_list(LIST)
+    cities = RESTAURANTS
     city, new_key, new_name = next(
         (city, key, name) for city, key, name in cities if key != "helsinki/akavatalo"
     )
@@ -213,7 +216,7 @@ async def test_reconfigure_same_and_taken(hass: HomeAssistant, aioclient_mock) -
     await hass.async_block_till_done()
     assert result["reason"] == "reconfigure_successful"
 
-    city, taken, _ = next(c for c in normalize_list(LIST) if c[1] != "helsinki/akavatalo")
+    city, taken, _ = next(c for c in RESTAURANTS if c[1] != "helsinki/akavatalo")
     MockConfigEntry(domain=DOMAIN, unique_id=taken, data={"restaurant": taken}).add_to_hass(hass)
     result = await entry.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"city": city})

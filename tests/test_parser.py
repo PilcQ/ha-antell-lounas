@@ -5,6 +5,7 @@ from pathlib import Path
 import importlib.util
 import sys
 
+from bs4 import BeautifulSoup
 import pytest
 
 _PARSER = Path(__file__).parents[1] / "custom_components" / "antell_lounas" / "parser.py"
@@ -73,7 +74,7 @@ def test_no_menu_block():
 
 
 def test_restaurant_list():
-    assert parser.parse_restaurant_list(load("round_specials.html")) == {
+    assert parser.parse_restaurant_list(BeautifulSoup(load("round_specials.html"), "html.parser")) == {
         "helsinki/akavatalo": "Antell Akavatalo",
         "espoo/energeia": "Antell Energeia",
         "kausala/huuva": "Antell Huuva",
@@ -124,3 +125,15 @@ def test_lunch_hours():
 )
 def test_parse_days(text, expected):
     assert parser._parse_days(text) == expected
+
+
+def test_front_page_is_parsed_once(monkeypatch):
+    calls = []
+
+    def counting(*args, **kwargs):
+        calls.append(args)
+        return BeautifulSoup(*args, **kwargs)
+
+    monkeypatch.setattr(parser, "BeautifulSoup", counting)
+    assert parser.parse_cities(load("round_specials.html"))
+    assert len(calls) == 1

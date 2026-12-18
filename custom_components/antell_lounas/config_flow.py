@@ -8,7 +8,6 @@ import voluptuous as vol
 
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -35,7 +34,7 @@ class AntellConfigFlow(ConfigFlow, domain=DOMAIN):
         self._city: str | None = None
 
     def _client(self) -> AntellClient:
-        return AntellClient(async_get_clientsession(self.hass))
+        return AntellClient(self.hass)
 
     def _restaurant_name(self, key: str) -> str | None:
         for city in self._cities.values():

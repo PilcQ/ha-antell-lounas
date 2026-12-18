@@ -1,5 +1,11 @@
 # Muutosloki / Changelog
 
+## 0.3.1 – 2026-12-18
+
+- Ravintolasivujen jäsennys ei enää pysäytä Home Assistantia hetkeksi päivityksen tai asennuksen aikana. Ero näkyy eniten hitailla laitteilla, kuten Raspberry Pi:llä.
+- Antellin etusivu jäsennetään kaupunkilistaa varten vain kerran.
+- Testi estää nyt sen, ettei hidas jäsennys palaa Home Assistantin tapahtumasilmukkaan.
+
 ## 0.3.0 – 2026-12-17
 
 - Ravintolan voi vaihtaa lisäämättä integraatiota uudelleen: integraatiomerkinnän valikosta

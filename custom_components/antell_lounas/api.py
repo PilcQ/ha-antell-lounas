@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import aiohttp
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
 from .const import USER_AGENT
 from .parser import BASE_URL, WeekMenu, parse_cities, parse_menu_html, restaurant_url
 
@@ -13,8 +16,14 @@ class AntellApiError(Exception):
 
 
 class AntellClient:
-    def __init__(self, session: aiohttp.ClientSession) -> None:
-        self._session = session
+    """Hakee sivut ja jäsentää ne.
+
+    Jäsennys on hidasta, joten se ajetaan aina säikeessä eikä tapahtumasilmukassa.
+    """
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
+        self._session = async_get_clientsession(hass)
 
     async def _get(self, url: str) -> str:
         try:
@@ -31,7 +40,9 @@ class AntellClient:
 
     async def cities(self) -> dict[str, dict]:
         """Kaupungit ja niiden ravintolat Antellin etusivun valikosta."""
-        return parse_cities(await self._get(f"{BASE_URL}/"))
+        html = await self._get(f"{BASE_URL}/")
+        return await self._hass.async_add_executor_job(parse_cities, html)
 
     async def week_menu(self, restaurant: str) -> WeekMenu:
-        return parse_menu_html(await self._get(restaurant_url(restaurant)))
+        html = await self._get(restaurant_url(restaurant))
+        return await self._hass.async_add_executor_job(parse_menu_html, html)

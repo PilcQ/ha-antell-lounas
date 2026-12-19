@@ -119,3 +119,14 @@ def test_signature_links():
     html = (ROOT / "app" / "public" / "index.html").read_text()
     for url in ("https://www.kulppalabs.fi/", "https://github.com/PilcQ", "https://buymeacoffee.com/pilcq"):
         assert f'href="{url}"' in html
+
+
+def test_build_id_replaces_placeholder(tmp_path):
+    """Taustalla auki ollut sovellus tunnistaa uuden julkaisun version.json-tiedostosta."""
+    out = tmp_path / "dist"
+    build.build(out, offline=True)
+    version = json.loads((out / "version.json").read_text())["build"]
+    app = (out / "app.js").read_text()
+    assert re.fullmatch(r"[0-9a-f]{8}", version)
+    assert f'const BUILD = "{version}";' in app
+    assert "__BUILD__" not in app.replace('BUILD.startsWith("__")', "")

@@ -119,9 +119,24 @@ function restaurantName(key) {
 
 // --- Ravintolan valinta --------------------------------------------------
 
+// Tämän päivän lounasaika (viikonloppuna maanantain), esim. "10.45–13.30".
+function lunchHours(r) {
+  const rows = r.hours || [];
+  const weekday = (new Date().getDay() + 6) % 7;
+  const row = rows.find((h) => (h.weekdays || []).includes(weekday)) || rows.find((h) => (h.weekdays || []).includes(0)) || rows[0];
+  if (!row?.hours) return "";
+  const hours = row.hours.replace(/\s*[–-]\s*/, "–");
+  return fi ? hours : hours.replace(/(\d{1,2})\.(\d{2})/g, "$1:$2");
+}
+
 function fillRestaurants(cityId, selected) {
   const city = index.cities.find((c) => c.id === cityId) || index.cities[0];
-  $("restaurant").replaceChildren(...city.restaurants.map((r) => new Option(r.name, r.id, false, r.id === selected)));
+  $("restaurant").replaceChildren(...city.restaurants.map((r) => {
+    // Kaikki ovat Antelleja, joten etuliite jätetään pois, jotta lounasaika mahtuu kapeallekin näytölle.
+    const name = r.name.replace(/^Antell\s+/i, "");
+    const hours = lunchHours(r);
+    return new Option(hours ? `${name} · ${hours}` : name, r.id, false, r.id === selected);
+  }));
 }
 
 function openPicker() {

@@ -160,7 +160,6 @@ def build(
             raise SystemExit(f"Ravintolalistaa ei saatu eikä aiempaa ole: {err}") from err
         print(f"::warning::Ravintolalistaa ei saatu ({err}): käytetään edellistä.")
         index = previous_index
-    write_json(out / "data" / "restaurants.json", index)
 
     stats = {"restaurants": 0, "fresh": 0, "old": 0}
     for city in index["cities"]:
@@ -178,7 +177,10 @@ def build(
                     continue
                 stats["old"] += 1
             write_json(out / menu_path(key), data)
+            # Lounasaika näytetään ravintolan valinnassa nimen perässä.
+            r["hours"] = data.get("lunch_hours_week") or []
             time.sleep(delay)
+    write_json(out / "data" / "restaurants.json", index)
     return stats
 
 

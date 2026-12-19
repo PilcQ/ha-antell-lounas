@@ -51,7 +51,12 @@ def test_build_writes_app_and_menus(tmp_path):
 
     index = json.loads((out / "data" / "restaurants.json").read_text())
     assert [c["id"] for c in index["cities"]] == ["helsinki", "kausala", "kuopio", "turku"]
-    assert index["cities"][0]["restaurants"] == [{"id": "helsinki/akavatalo", "name": "Antell Akavatalo"}]
+    akavatalo = index["cities"][0]["restaurants"][0]
+    assert (akavatalo["id"], akavatalo["name"]) == ("helsinki/akavatalo", "Antell Akavatalo")
+    # Lounasaika tulee valintalistaan ravintolan sivulta.
+    assert akavatalo["hours"] and akavatalo["hours"][0]["hours"]
+    huuva = index["cities"][1]["restaurants"][0]
+    assert "hours" not in huuva  # sivua ei saatu eikä aiempaa ole
 
     menu = json.loads((out / "data" / "helsinki" / "akavatalo.json").read_text())
     # Kortti lukee samat avaimet kuin integraation sensorin attribuuteista.

@@ -21,6 +21,7 @@ Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantis
 - 🍽️ [**Sensori**](#sensori): päivän pääruoat tilana, ja hinta, lisukkeet, ruokavaliot sekä koko viikko attribuuteissa
 - 🗂️ [**Lounaskortti**](#lounaskortti): kojelautakortti päivän listasta lisukkeineen ja hintoineen sekä viikon päivät, vaalea ja tumma teema
 - 🔔 [**Lounasilmoitus**](#ilmoitus-lounaasta-kun-olet-alueella): ilmoitus puhelimeen valittuna kellonaikana, kun olet töissä
+- 📱 [**Puhelinsovellus**](#puhelinsovellus): sama lounaskortti puhelimessa ilman Home Assistantia
 
 Kortti ja ilmoituksen automaatiopohja tulevat integraation mukana, joten niitä ei tarvitse asentaa erikseen.
 Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
@@ -143,6 +144,41 @@ Home Assistantin ilmoituksissa. Blueprintin voi myös tuoda käsin yllä olevall
 Henkilön sijainti tulee Home Assistantin henkilöön liitetystä laitteesta, yleensä
 puhelimen Companion-sovelluksesta. Ilmoitusta napauttamalla aukeaa ravintolan sivu.
 
+## Puhelinsovellus
+
+Lounaslista toimii myös puhelimessa ilman Home Assistantia ja ilman sovelluskauppaa, iPhonessa ja Androidissa.
+Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
+
+> [!TIP]
+> **Avaa sovellus:** [pilcq.github.io/ha-antell-lounas/](https://pilcq.github.io/ha-antell-lounas/)
+>
+> Luetko tätä tietokoneella? Avaa sovellus puhelimeen osoittamalla koodia puhelimen kameralla:
+>
+> <img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus-qr.png" alt="QR-koodi: pilcq.github.io/ha-antell-lounas" width="180">
+>
+> Näin saat sen puhelimen aloitusnäytölle:
+>
+> - **iPhone ja iPad:** avaa osoite Safarissa, valitse **Jaa** (neliö ja nuoli ylös; uudemmissa
+>   iOS-versioissa valikon **⋯** takana) → **Lisää Koti-valikkoon** → **Lisää**.
+>   Valitse ravintola uudelleen, kun avaat sovelluksen ensimmäisen kerran kuvakkeesta.
+> - **Android:** avaa osoite Chromessa ja valitse **Asenna**, jos sivu ehdottaa sitä. Muuten valikko **⋮** →
+>   **Lisää aloitusnäytölle** → **Asenna**.
+
+<img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus.png" alt="Puhelinsovellus: Antell Akavatalon päivän lounas, ravintolan vaihto ja jakaminen" width="320">
+
+- Kortti on sama tiedosto kuin Home Assistantissa (`custom_components/antell_lounas/frontend/antell-lounas-card.js`),
+  ja listat luetaan samalla jäsentimellä (`parser.py`). Kun niitä korjataan tässä repossa, korjaus näkyy myös sovelluksessa.
+- **Lähdetäänkö lounaalle?** -rivi jakaa päivän pääruoat ja linkin kaverille puhelimen omalla jakovalikolla.
+- Ravintolan voi vaihtaa **Vaihda ravintola** -riviltä tai napauttamalla kortin otsikkoa. Valinta jää myös osoitteeseen
+  (`?r=helsinki/akavatalo`), joten linkin voi jakaa tai tallentaa.
+- GitHub Actions ([`app.yml`](.github/workflows/app.yml)) hakee listat neljästi päivässä ja julkaisee sovelluksen
+  GitHub Pagesiin. Jos jonkin ravintolan sivua ei saada, näkyy edellinen lista ja sen ikä.
+- Ilman verkkoyhteyttä näkyy viimeksi haettu lista. Ei kirjautumista, evästeitä eikä seurantaa.
+
+Sovelluksen omat tiedostot ovat kansiossa [`app/`](app/). Kokeile paikallisesti:
+`OFFLINE=1 python app/build.py && python -m http.server -d app/dist` (ilman listoja), tai ilman `OFFLINE`-muuttujaa
+oikeilla listoilla.
+
 ## Oma Markdown-kortti
 
 ```yaml
@@ -208,6 +244,10 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   *Settings → Companion App → Debugging → Reset frontend cache*.
 - **Notification:** a bundled automation blueprint notifies you of today's lunch at a chosen time
   (default 11:00) when you are in a chosen zone.
+
+- **Phone app:** the same card works on a phone without Home Assistant:
+  [pilcq.github.io/ha-antell-lounas](https://pilcq.github.io/ha-antell-lounas/). Open it and add it to your
+  home screen.
 
 Data is scraped from the restaurant's public web page every two hours.
 

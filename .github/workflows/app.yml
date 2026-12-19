@@ -1,0 +1,64 @@
+name: Puhelinsovellus
+# Hakee Antell-ravintoloiden lounaslistat ja julkaisee puhelinsovelluksen GitHub Pagesiin.
+# Sovellus käyttää integraation jäsenninta ja lounaskorttia, joten niiden muutokset julkaistaan myös täällä.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "custom_components/antell_lounas/parser.py"
+      - "custom_components/antell_lounas/manifest.json"
+      - "custom_components/antell_lounas/frontend/**"
+      - ".github/workflows/app.yml"
+  # Pull requestissa vain kokeillaan, että haku ja kokoaminen toimivat. Julkaisu tehdään vain mainista.
+  pull_request:
+    paths:
+      - "app/**"
+      - "custom_components/antell_lounas/parser.py"
+      - "custom_components/antell_lounas/frontend/**"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+  schedule:
+    # Klo 5.20, 8.20, 10.20 ja 14.20 Suomen talviaikaa. Listat muuttuvat harvoin, joten tiheämpää ei tarvita.
+    - cron: "20 3,6,8,12 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "beautifulsoup4>=4.12.0"
+      - run: python app/build.py
+        env:
+          # Jos ravintolan sivua ei saada, sen edellinen lista luetaan julkaistulta sivulta.
+          SITE_URL: ${{ vars.APP_URL || 'https://pilcq.github.io/ha-antell-lounas/' }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      # GitHub ei aina löydä juuri lähetettyä pakettia. Silloin julkaisu yritetään hetken päästä uudelleen.
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5

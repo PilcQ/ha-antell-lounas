@@ -1,5 +1,10 @@
 # Muutosloki / Changelog
 
+## 0.3.3 – 2026-12-19
+
+- Puhelinsovellukselle lyhyt osoite: [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/). README:n linkki ja QR-koodi käyttävät sitä.
+- Integraatio itse toimii kuten ennen.
+
 ## 0.3.2 – 2026-12-19
 
 - Puhelinsovellus: sama lounaskortti puhelimessa ilman Home Assistantia,

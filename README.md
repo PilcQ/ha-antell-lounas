@@ -150,11 +150,11 @@ Lounaslista toimii myös puhelimessa ilman Home Assistantia ja ilman sovelluskau
 Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
 
 > [!TIP]
-> **Avaa sovellus:** [pilcq.github.io/ha-antell-lounas/](https://pilcq.github.io/ha-antell-lounas/)
+> **Avaa sovellus:** [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/)
 >
 > Luetko tätä tietokoneella? Avaa sovellus puhelimeen osoittamalla koodia puhelimen kameralla:
 >
-> <img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus-qr.png" alt="QR-koodi: pilcq.github.io/ha-antell-lounas" width="180">
+> <img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus-qr.png" alt="QR-koodi: kulppalabs.fi/antell" width="180">
 >
 > Näin saat sen puhelimen aloitusnäytölle:
 >
@@ -246,7 +246,7 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   (default 11:00) when you are in a chosen zone.
 
 - **Phone app:** the same card works on a phone without Home Assistant:
-  [pilcq.github.io/ha-antell-lounas](https://pilcq.github.io/ha-antell-lounas/). Open it and add it to your
+  [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/). Open it and add it to your
   home screen.
 
 Data is scraped from the restaurant's public web page every two hours.

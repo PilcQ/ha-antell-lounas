@@ -103,6 +103,15 @@ def restaurant_index(cities: dict, now: datetime) -> dict:
     }
 
 
+def build_id(files: dict[str, str]) -> str:
+    """Julkaisun tunniste sovelluksen tiedostojen sisällöstä. Ei muutu, kun vain listat päivittyvät."""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        digest.update(name.encode())
+        digest.update(files[name].encode())
+    return digest.hexdigest()[:8]
+
+
 def version_assets(files: dict[str, str]) -> dict[str, str]:
     """Lisää tyylien ja koodin osoitteisiin julkaisun tunnisteen (style.css?v=ab12cd34).
 
@@ -110,11 +119,7 @@ def version_assets(files: dict[str, str]) -> dict[str, str]:
     tunnistetta uusi index.html voisi saada rinnalleen vanhan tyylin tai koodin.
     Service workerin osoite pysyy samana, jotta selain löytää sen päivitykset.
     """
-    digest = hashlib.sha256()
-    for name in sorted(files):
-        digest.update(name.encode())
-        digest.update(files[name].encode())
-    v = digest.hexdigest()[:8]
+    v = build_id(files)
     pattern = re.compile(r"""(["'])((?:\./)?[\w-]+\.(?:js|css))\1""")
 
     def repl(m: re.Match) -> str:
@@ -126,14 +131,18 @@ def version_assets(files: dict[str, str]) -> dict[str, str]:
     return {name: pattern.sub(repl, text) for name, text in files.items()}
 
 
-def copy_app(out: Path) -> None:
+def copy_app(out: Path) -> str:
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(PUBLIC, out)
     shutil.copy(CARD, out / CARD.name)
     names = [p.name for p in out.iterdir() if p.suffix in {".html", ".js", ".css"}]
     files = {n: (out / n).read_text() for n in names}
+    build = build_id(files)
     for name, text in version_assets(files).items():
-        (out / name).write_text(text)
+        (out / name).write_text(text.replace("__BUILD__", build))
+    # Taustalla auki ollut sovellus vertaa tätä omaansa ja latautuu uudelleen, kun julkaisu on vaihtunut.
+    write_json(out / "version.json", {"build": build})
+    return build
 
 
 def write_json(path: Path, data: dict) -> None:

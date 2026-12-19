@@ -16,6 +16,7 @@ customElements.define(
 await import("./antell-lounas-card.js");
 
 const ENTITY = "sensor.antell_lounas";
+const BUILD = "__BUILD__"; // app/build.py vaihtaa tähän julkaisun tunnisteen
 const REFRESH = 30 * 60 * 1000;
 const STORE_KEY = "antell-restaurant";
 const fi = !/^en\b/i.test(navigator.language || "fi");
@@ -259,17 +260,38 @@ async function start() {
   else openPicker();
 }
 
+// Puhelin pitää sovelluksen usein muistissa päiviä. Kun se tulee taas näkyviin, tarkistetaan,
+// onko sovelluksesta julkaistu uusi versio, ja haetaan ravintolalista uudelleen.
+async function checkForUpdate() {
+  try {
+    const { json } = await getJson("version.json");
+    if (json.build && json.build !== BUILD && !BUILD.startsWith("__")) {
+      location.reload();
+      return true;
+    }
+    index = (await getJson("data/restaurants.json")).json;
+    if (!$("picker").hidden) {
+      const city = $("city").value;
+      const selected = $("restaurant").value;
+      fillRestaurants(city, selected);
+    }
+  } catch (err) {
+    console.warn(err); // ei yhteyttä: jatketaan vanhalla
+  }
+  return false;
+}
+
 $("retry").addEventListener("click", () => (index ? loadMenu() : start()));
 addEventListener("online", () => (index ? loadMenu() : start()));
-document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
   draw(); // päivä on voinut vaihtua
-  if (Date.now() - loadedAt > 60_000) loadMenu();
+  if (Date.now() - loadedAt > 60_000 && !(await checkForUpdate())) loadMenu();
 });
 setInterval(() => {
   if (document.hidden) return;
   draw();
-  if (Date.now() - loadedAt > REFRESH) loadMenu();
+  if (Date.now() - loadedAt > REFRESH) checkForUpdate().then((reloading) => reloading || loadMenu());
 }, 60_000);
 
 // --- Jakaminen -----------------------------------------------------------

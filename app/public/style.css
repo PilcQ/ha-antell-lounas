@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+  --page: #edf2ec;
+  --card-background-color: #fff;
+  --secondary-background-color: #eef2ee;
+  --primary-text-color: #1b1f1c;
+  --secondary-text-color: #59635b;
+  --divider-color: rgba(60, 88, 64, 0.2);
+  --primary-color: #2e7d32;
+  --error-color: #c62828;
+  --card-shadow: 0 1px 3px rgba(16, 48, 24, 0.16), 0 8px 24px rgba(16, 48, 24, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d130f;
+    --card-background-color: #18211b;
+    --secondary-background-color: #232e26;
+    --primary-text-color: #eef4ef;
+    --secondary-text-color: #a7b4aa;
+    --divider-color: rgba(200, 235, 205, 0.2);
+    --primary-color: #81c784;
+    --error-color: #ef9a9a;
+    --card-shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--primary-text-color);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+}
+#message, #install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card-background-color);
+  font-size: 0.9rem;
+}
+#message { margin-bottom: 12px; justify-content: space-between; }
+#install { margin-top: 12px; }
+#install > div { flex: 1; display: flex; flex-direction: column; }
+#install-text { color: var(--secondary-text-color); }
+button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #2e7d32;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary { background: var(--secondary-background-color); color: var(--primary-text-color); }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#install-close { min-width: 44px; padding: 0; background: none; color: var(--secondary-text-color); font-size: 1.5rem; }
+#picker { margin-bottom: 12px; padding: 16px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); }
+#picker h1 { margin: 0 0 12px; font-size: 1.15rem; }
+#picker label { display: block; margin-bottom: 12px; font-size: 0.85rem; color: var(--secondary-text-color); }
+#picker select {
+  display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px;
+  border: 1px solid var(--divider-color); border-radius: 10px;
+  background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-size: 1rem;
+}
+.picker-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 10px 12px 16px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); color: var(--primary-text-color); font: inherit; font-weight: 400; text-align: left; }
+.row .chevron { width: 24px; height: 24px; fill: var(--secondary-text-color); flex-shrink: 0; }
+.row-text { flex: 1; min-width: 0; line-height: 1.35; }
+.row-text strong { font-weight: 600; }
+.row-text span { display: block; font-size: 0.82rem; color: var(--secondary-text-color); }
+.round-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: var(--primary-color); }
+.round-icon svg { display: block; width: 24px; height: 24px; fill: currentColor; }
+#about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
+#signature { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 8px 6px 0; }
+#maker, #coffee { display: flex; align-items: center; min-height: 44px; border-radius: 10px; }
+#maker { grid-column: 2; }
+#coffee, #kulppa { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: var(--card-shadow); }
+#coffee { justify-self: end; }
+#coffee img, #kulppa img { display: block; }
+#maker:focus-visible, #coffee:focus-visible, #kulppa:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#maker img { display: block; height: 30px; width: auto; }

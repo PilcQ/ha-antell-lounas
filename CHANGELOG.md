@@ -1,5 +1,12 @@
 # Muutosloki / Changelog
 
+## 0.3.2 – 2026-12-19
+
+- Puhelinsovellus: sama lounaskortti puhelimessa ilman Home Assistantia,
+  [pilcq.github.io/ha-antell-lounas](https://pilcq.github.io/ha-antell-lounas/). Sovellus on kansiossa `app/`,
+  ja GitHub Actions julkaisee sen GitHub Pagesiin.
+- Integraatio itse toimii kuten ennen.
+
 ## 0.3.1 – 2026-12-18
 
 - Ravintolasivujen jäsennys ei enää pysäytä Home Assistantia hetkeksi päivityksen tai asennuksen aikana. Ero näkyy eniten hitailla laitteilla, kuten Raspberry Pi:llä.

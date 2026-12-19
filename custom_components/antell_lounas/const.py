@@ -9,4 +9,4 @@ CONF_RESTAURANT_NAME = "restaurant_name"
 MANUAL = "__manual__"
 
 UPDATE_INTERVAL = timedelta(hours=2)
-USER_AGENT = "HomeAssistant-AntellLounas/0.3.1 (+https://www.home-assistant.io)"
+USER_AGENT = "HomeAssistant-AntellLounas/0.3.2 (+https://www.home-assistant.io)"

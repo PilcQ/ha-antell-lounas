@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Antell lounas – päivän lounaslista</title>
+  <meta name="description" content="Antell-lounasravintoloiden päivän ja viikon lounaslista puhelimessa. Epävirallinen.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Antell lounas – päivän lounaslista">
+  <meta property="og:description" content="Päivän ja viikon lounas Antell-ravintoloissa. Epävirallinen.">
+  <meta property="og:url" content="https://pilcq.github.io/ha-antell-lounas/">
+  <meta property="og:image" content="https://pilcq.github.io/ha-antell-lounas/icon-512.png">
+  <meta property="og:locale" content="fi_FI">
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="apple-mobile-web-app-title" content="Lounas">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <div id="message" role="status"><span id="message-text"></span><button id="retry" type="button" hidden></button></div>
+    <section id="picker" hidden>
+      <h1 id="picker-title"></h1>
+      <label><span id="city-label"></span><select id="city"></select></label>
+      <label><span id="restaurant-label"></span><select id="restaurant"></select></label>
+      <div class="picker-buttons">
+        <button id="picker-cancel" class="secondary" type="button" hidden></button>
+        <button id="picker-ok" type="button"></button>
+      </div>
+    </section>
+    <div id="card"></div>
+    <button id="change" class="row" type="button" hidden>
+      <span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/></svg></span>
+      <span class="row-text"><strong id="change-title"></strong><span id="change-note"></span></span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>
+    </button>
+    <button id="share" class="row" type="button" hidden>
+      <span class="round-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"/></svg></span>
+      <span class="row-text"><strong id="share-title"></strong><span id="share-note" role="status"></span></span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>
+    </button>
+    <section id="install" hidden>
+      <div><strong id="install-title"></strong><span id="install-text"></span></div>
+      <button id="install-button" type="button"></button>
+      <button id="install-close" type="button">×</button>
+    </section>
+    <p id="about"></p>
+    <div id="signature">
+    <a id="kulppa" href="https://www.kulppalabs.fi/" target="_blank" rel="noopener"><img src="kulppa-labs.svg" alt="Kulppa Labs" width="34" height="34"></a>
+    <a id="maker" href="https://github.com/PilcQ" target="_blank" rel="noopener">
+      <picture>
+        <source srcset="made-by-pilcq-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="made-by-pilcq.svg" alt="made by PilcQ" height="30">
+      </picture>
+    </a>
+    <a id="coffee" href="https://buymeacoffee.com/pilcq" target="_blank" rel="noopener"><img src="buy-me-a-coffee.png" alt="Buy me a coffee" width="28" height="28"></a>
+    </div>
+    <noscript>Sovellus tarvitsee JavaScriptin. Lounaslistat: <a href="https://antell.fi/lounas/">antell.fi</a></noscript>
+  </main>
+</body>
+</html>

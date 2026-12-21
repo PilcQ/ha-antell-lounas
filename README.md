@@ -28,6 +28,13 @@ Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
 
 > Tämä on epävirallinen yhteisöprojekti, eikä Antell ole tehnyt tai hyväksynyt sitä.
 
+> [!TIP]
+> **Sama lounaslista puhelimeen ilman Home Assistantia:** [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/)
+> Ilmainen, ei vaadi sovelluskauppaa eikä kirjautumista. Näin saat sen aloitusnäytölle:<br>
+> **iPhone ja iPad:** avaa osoite Safarissa, valitse **Jaa** (neliö ja nuoli ylös; uudemmissa iOS-versioissa valikon **⋯** takana) → **Lisää Koti-valikkoon** → **Lisää**.<br>
+> **Android:** avaa osoite Chromessa ja valitse **Asenna**, jos sivu ehdottaa sitä. Muuten valikko **⋮** → **Lisää aloitusnäytölle** → **Asenna**.<br>
+> Lisätietoja: [Puhelinsovellus](#puhelinsovellus)
+
 ## Asennus
 
 ### Marketplace (suositeltu, Home Assistant 2026.11 tai uudempi)

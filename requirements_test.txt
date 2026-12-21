@@ -1,2 +1,5 @@
 pytest-homeassistant-custom-component
 beautifulsoup4>=4.12.0
+# habluetooth 10 poisti recover_adapter-funktion, jota pytest-homeassistant-custom-component 0.13.375 vielä korvaa.
+# Vain Python 3.14: 3.13:lla testipaketti on vanhempi, ja rajaus pakottaisi sen vielä vanhempaan.
+habluetooth<10; python_version >= "3.14"

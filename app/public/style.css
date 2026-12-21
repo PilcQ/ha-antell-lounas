@@ -82,6 +82,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--primary-co
 .round-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: var(--primary-color); }
 .round-icon svg { display: block; width: 24px; height: 24px; fill: currentColor; }
 #about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
+#users { margin: 4px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #signature { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 8px 6px 0; }
 #maker, #coffee { display: flex; align-items: center; min-height: 44px; border-radius: 10px; }
 #maker { grid-column: 2; }

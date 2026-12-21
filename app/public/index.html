@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ucdpjogkfwougtswreta.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Antell lounas – päivän lounaslista</title>
   <meta name="description" content="Antell-lounasravintoloiden päivän ja viikon lounaslista puhelimessa. Epävirallinen.">
@@ -49,6 +49,7 @@
       <button id="install-close" type="button">×</button>
     </section>
     <p id="about"></p>
+    <p id="users" hidden></p>
     <div id="signature">
     <a id="kulppa" href="https://www.kulppalabs.fi/" target="_blank" rel="noopener"><img src="kulppa-labs.svg" alt="Kulppa Labs" width="34" height="34"></a>
     <a id="maker" href="https://github.com/PilcQ" target="_blank" rel="noopener">

@@ -1,7 +1,7 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
 // Nosta CACHE-nimen numeroa, kun app/public-kansio muuttuu, ja lisää uudet tiedostot listaan SHELL.
-const CACHE = "antell-v3";
-const SHELL = ["./", "style.css", "app.js", "antell-lounas-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png", "kulppa-labs.svg", "data/restaurants.json"];
+const CACHE = "antell-v4";
+const SHELL = ["./", "style.css", "app.js", "users.js", "antell-lounas-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png", "kulppa-labs.svg", "data/restaurants.json"];
 const TIMEOUT = 8000;
 
 self.addEventListener("install", (e) => {

@@ -1,6 +1,8 @@
 // Antell lounas -puhelinsovellus. Lounaskortti on sama tiedosto kuin Home Assistant -integraatiossa,
 // ja tämä tiedosto antaa sille samat tiedot, jotka integraation sensori antaisi.
 
+import { weeklyUsers } from "./users.js";
+
 // Home Assistantin peruselementti, jota kortti käyttää.
 customElements.define(
   "ha-card",
@@ -43,6 +45,7 @@ const T = fi
       installButton: "Asenna",
       ios: "Avaa Jaa-valikko ja valitse Lisää Koti-valikkoon.",
       close: "Sulje",
+      users: ["≈ 1 käyttäjä viimeisen 7 päivän aikana", "≈ {n} käyttäjää viimeisen 7 päivän aikana"],
       about: "Epävirallinen sovellus. Lounaslistat: antell.fi. Antell ei ole tehnyt tätä sovellusta.",
     }
   : {
@@ -67,6 +70,7 @@ const T = fi
       installButton: "Install",
       ios: "Open the Share menu and choose Add to Home Screen.",
       close: "Close",
+      users: ["≈ 1 user in the last 7 days", "≈ {n} users in the last 7 days"],
       about: "Unofficial app. Menus in Finnish from antell.fi. Not made by Antell.",
     };
 
@@ -348,3 +352,10 @@ if (ios) offerInstall(T.ios, null);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);
 start();
+// Käyttäjämäärä ei saa hidastaa eikä rikkoa sivua: se näkyy vasta, kun luku on saatu.
+weeklyUsers(localStorage).then((n) => {
+  if (!n) return;
+  // Liukuva 7 päivän jakso, ei kalenteriviikko: luku ei nollaudu maanantaisin.
+  $("users").textContent = T.users[n === 1 ? 0 : 1].replace("{n}", n.toLocaleString(fi ? "fi-FI" : "en"));
+  $("users").hidden = false;
+}).catch(console.warn);

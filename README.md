@@ -173,7 +173,10 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
   (`?r=helsinki/akavatalo`), joten linkin voi jakaa tai tallentaa.
 - GitHub Actions ([`app.yml`](.github/workflows/app.yml)) hakee listat neljästi päivässä ja julkaisee sovelluksen
   GitHub Pagesiin. Jos jonkin ravintolan sivua ei saada, näkyy edellinen lista ja sen ikä.
-- Ilman verkkoyhteyttä näkyy viimeksi haettu lista. Ei kirjautumista, evästeitä eikä seurantaa.
+- Ilman verkkoyhteyttä näkyy viimeksi haettu lista. Ei kirjautumista eikä evästeitä.
+- Sivun alareunassa näkyy suuntaa-antava käyttäjämäärä viimeisen 7 päivän ajalta. Puhelin luo satunnaisen
+  tunnisteen ja kertoo sen enintään kerran päivässä Supabaseen ([`supabase/migrations/`](supabase/migrations/)).
+  Nimeä, IP-osoitetta tai muuta tietoa ei tallenneta, ja yli viikon vanhat rivit poistetaan.
 
 Sovelluksen omat tiedostot ovat kansiossa [`app/`](app/). Kokeile paikallisesti:
 `OFFLINE=1 python app/build.py && python -m http.server -d app/dist` (ilman listoja), tai ilman `OFFLINE`-muuttujaa

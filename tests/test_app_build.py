@@ -99,6 +99,7 @@ def test_assets_are_versioned(tmp_path):
     assert re.search(r'src="app\.js\?v=[0-9a-f]{8}"', html)
     app = (out / "app.js").read_text()
     assert re.search(r'import\("\./antell-lounas-card\.js\?v=[0-9a-f]{8}"\)', app)
+    assert re.search(r'from "\./users\.js\?v=[0-9a-f]{8}"', app)
     assert 'register("sw.js")' in app
 
 
@@ -130,3 +131,14 @@ def test_build_id_replaces_placeholder(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{8}", version)
     assert f'const BUILD = "{version}";' in app
     assert "__BUILD__" not in app.replace('BUILD.startsWith("__")', "")
+
+
+def test_user_counter_is_allowed_and_anonymous():
+    """Käyttäjälaskuri: sivu saa ottaa yhteyttä vain Supabaseen, ja sinne lähtee vain satunnainen tunniste."""
+    html = (ROOT / "app" / "public" / "index.html").read_text()
+    users = (ROOT / "app" / "public" / "users.js").read_text()
+    api = re.search(r'USERS_API = "(https://[a-z0-9]+\.supabase\.co)"', users).group(1)
+    assert f"connect-src 'self' {api};" in html
+    assert 'id="users" hidden' in html
+    assert "body: JSON.stringify({ device })" in users
+    assert "rpc/record_antell_visit" in users

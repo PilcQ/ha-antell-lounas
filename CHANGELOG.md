@@ -1,5 +1,11 @@
 # Muutosloki / Changelog
 
+## 0.3.4 – 2026-12-23
+
+- Puhelinsovellus: lounasaika ravintolan valinnassa, itsestään päivittyvä sovellus ja suuntaa-antava käyttäjälaskuri.
+- README: linkki kuvalliseen esittelyyn [Kulppa Labsin sivuilla](https://www.kulppalabs.fi/home-assistant/antell-lounas/).
+- Integraatio itse toimii kuten ennen.
+
 ## 0.3.3 – 2026-12-19
 
 - Puhelinsovellukselle lyhyt osoite: [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/). README:n linkki ja QR-koodi käyttävät sitä.

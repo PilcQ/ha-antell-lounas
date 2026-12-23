@@ -35,6 +35,8 @@ Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
 > **Android:** avaa osoite Chromessa ja valitse **Asenna**, jos sivu ehdottaa sitä. Muuten valikko **⋮** → **Lisää aloitusnäytölle** → **Asenna**.<br>
 > Lisätietoja: [Puhelinsovellus](#puhelinsovellus)
 
+> 🌐 **Esittely kuvien kanssa:** [mitä integraatio tekee ja miten saat sen käyttöön](https://www.kulppalabs.fi/home-assistant/antell-lounas/) (Kulppa Labs)
+
 ## Asennus
 
 ### Marketplace (suositeltu, Home Assistant 2026.11 tai uudempi)
@@ -269,6 +271,8 @@ pytest
 ```
 
 ## Tue kehitystä / Support
+
+Lisää integraatioita ja puhelinsovelluksia: [Kulppa Labs](https://www.kulppalabs.fi/home-assistant/).
 
 Viat ja toiveet / *Bugs and ideas:* [GitHub Issues](https://github.com/PilcQ/ha-antell-lounas/issues)
 

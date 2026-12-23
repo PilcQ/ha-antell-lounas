@@ -1,5 +1,9 @@
 # Muutosloki / Changelog
 
+## 0.4.1 – 2026-12-23
+
+- Kortin tilalla saattoi näkyä virhe "Custom element doesn't exist", kun Home Assistant avattiin. Kortti odottaa nyt, että Home Assistant on valmis.
+
 ## 0.4.0 – 2026-12-23
 
 - **Oma ruokavalio:** valitse esimerkiksi G, L tai VEG, niin kortti korostaa sopivat ruoat ja himmentää muut.

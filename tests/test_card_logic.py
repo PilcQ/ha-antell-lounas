@@ -17,7 +17,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="Node puuttuu")
 STUBS = """
 globalThis.HTMLElement = class {};
 globalThis.window = globalThis;
-globalThis.document = { documentElement: { lang: "fi" } };
+globalThis.document = { documentElement: { lang: "fi" }, querySelector() { return null; } };
 globalThis.customElements = { get() {}, define(_, c) { globalThis.Card = c; } };
 console.info = () => {};
 """

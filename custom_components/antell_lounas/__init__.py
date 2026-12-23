@@ -9,7 +9,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .api import AntellClient
-from .blueprint import async_install_blueprint
+from .blueprint import async_install_blueprints
 from .const import DOMAIN
 from .coordinator import AntellCoordinator
 from .frontend import async_register_card
@@ -32,7 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AntellConfigEntry) -> bo
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    await async_install_blueprint(hass)
+    await async_install_blueprints(hass)
     return True
 
 

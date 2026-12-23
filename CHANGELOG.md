@@ -1,5 +1,15 @@
 # Muutosloki / Changelog
 
+## 0.4.0 – 2026-12-23
+
+- **Oma ruokavalio:** valitse esimerkiksi G, L tai VEG, niin kortti korostaa sopivat ruoat ja himmentää muut.
+- **Merkkien selitykset:** napauta ruoan merkkejä, niin kortti kertoo, mitä ne tarkoittavat.
+- **Lounasajan tila:** kortti kertoo, milloin lounas avautuu tai sulkeutuu. Kun päivän lounas on päättynyt, näkyviin
+  tulee listan seuraava lounaspäivä.
+- **Lempiruokahälytys:** uusi automaatiopohja ilmoittaa, kun lempiruokasi on lounaslistalla samana tai seuraavana päivänä.
+- **Puhelinsovellus:** suosikkiravintolat, joiden välillä vaihdetaan yhdellä napautuksella, ja oman ruokavalion valinta.
+- Korjaus: kortti siirtyy uuteen päivään keskiyöllä, vaikka se olisi jäänyt auki.
+
 ## 0.3.4 – 2026-12-23
 
 - Puhelinsovellus: lounasaika ravintolan valinnassa, itsestään päivittyvä sovellus ja suuntaa-antava käyttäjälaskuri.

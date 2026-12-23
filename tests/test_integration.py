@@ -123,16 +123,19 @@ async def _setup_entry(hass, aioclient_mock):
 
 
 async def test_blueprint_installed_with_notification(hass: HomeAssistant, aioclient_mock) -> None:
-    from custom_components.antell_lounas.blueprint import SOURCE
+    from custom_components.antell_lounas.blueprint import FAVORITE_SOURCE, SOURCE
 
     from unittest.mock import patch
 
     with patch("custom_components.antell_lounas.blueprint.persistent_notification.async_create") as notify:
         await _setup_entry(hass, aioclient_mock)
-    target = Path(hass.config.path("blueprints/automation/antell_lounas/lunch_notification.yaml"))
-    assert target.read_bytes() == SOURCE.read_bytes()
-    assert notify.call_count == 1
-    assert "/config/blueprint/dashboard" in notify.call_args.args[1]
+    target_dir = Path(hass.config.path("blueprints/automation/antell_lounas"))
+    for source in (SOURCE, FAVORITE_SOURCE):
+        assert (target_dir / source.name).read_bytes() == source.read_bytes()
+    assert notify.call_count == 2
+    assert len({call.kwargs["notification_id"] for call in notify.call_args_list}) == 2
+    for call in notify.call_args_list:
+        assert "/config/blueprint/dashboard" in call.args[1]
 
 
 async def test_blueprint_user_edits_kept(hass: HomeAssistant, aioclient_mock) -> None:
@@ -157,9 +160,10 @@ async def test_blueprint_updated_when_unmodified(hass: HomeAssistant, aioclient_
 
 def test_bundled_blueprint_matches_repo_copy() -> None:
     root = Path(__file__).parents[1]
-    bundled = root / "custom_components/antell_lounas/blueprints/lunch_notification.yaml"
-    published = root / "blueprints/automation/antell_lounas/lunch_notification.yaml"
-    assert bundled.read_bytes() == published.read_bytes()
+    bundled = {p.name: p.read_bytes() for p in (root / "custom_components/antell_lounas/blueprints").iterdir()}
+    published = {p.name: p.read_bytes() for p in (root / "blueprints/automation/antell_lounas").iterdir()}
+    assert set(bundled) == {"lunch_notification.yaml", "favorite_dish.yaml"}
+    assert bundled == published
 
 
 async def test_card_registered(hass: HomeAssistant) -> None:

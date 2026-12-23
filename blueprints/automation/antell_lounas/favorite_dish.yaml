@@ -1,0 +1,112 @@
+blueprint:
+  name: Antell – lempiruoka listalla
+  description: >
+    Lähettää valittuna kellonaikana ilmoituksen, kun jokin lempiruoistasi on
+    valitun ravintolan lounaslistalla samana tai seuraavana päivänä. Ravintoloita
+    voi valita useita. Jos lempiruokaa ei ole listalla, ilmoitusta ei tule.
+
+
+    Notifies you at the chosen time when one of your favourite dishes is on the
+    menu of a chosen restaurant, on the same or the next day.
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-antell-lounas/blob/main/blueprints/automation/antell_lounas/favorite_dish.yaml
+  homeassistant:
+    min_version: "2024.12.0"
+  input:
+    lunch_sensors:
+      name: Lounassensorit
+      description: Antell lounaslista -integraation "Lounas tänään" -sensorit.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: antell_lounas
+              domain: sensor
+    favorites:
+      name: Lempiruoat
+      description: >
+        Lisää jokainen omalle rivilleen. Riittää, että teksti on osa ruoan nimeä,
+        joten kirjoita sanan alku ilman päätettä: "lohikei" löytää sekä
+        lohikeiton että lohikeittoa, ja "pyöryk" kaikki pyörykät. Isoilla ja
+        pienillä kirjaimilla ei ole eroa.
+      selector:
+        text:
+          multiple: true
+    check_day:
+      name: Minkä päivän lista tarkistetaan
+      default: today
+      selector:
+        select:
+          options:
+            - label: Saman päivän
+              value: today
+            - label: Seuraavan päivän
+              value: tomorrow
+    notify_time:
+      name: Kellonaika
+      default: "09:00:00"
+      selector:
+        time: {}
+    notify_action:
+      name: Ilmoituspalvelu
+      description: >
+        Notify-palvelu, jolla ilmoitus lähetetään, esim.
+        notify.mobile_app_oma_puhelin. Palvelut löydät kohdasta
+        Kehittäjätyökalut → Toiminnot hakemalla "notify.".
+      default: notify.notify
+      selector:
+        text: {}
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input notify_time
+
+variables:
+  lunch_sensors: !input lunch_sensors
+  favorites: !input favorites
+  check_day: !input check_day
+  notify_action: !input notify_action
+  menu_date: "{{ (now() + timedelta(days=1 if check_day == 'tomorrow' else 0)).strftime('%Y-%m-%d') }}"
+  # Osumat ravintoloittain: [{"restaurant": ..., "url": ..., "dishes": [...]}]
+  matches: >-
+    {%- set words = favorites | map('trim') | map('lower') | reject('eq', '') | list -%}
+    {%- set ns = namespace(found=[]) -%}
+    {%- for sensor in lunch_sensors -%}
+      {%- set hits = namespace(dishes=[]) -%}
+      {%- for day in state_attr(sensor, 'week_menu') or [] if day.date == menu_date -%}
+        {%- for group in day.groups -%}
+          {%- for dish in group.dishes if dish.name not in hits.dishes -%}
+            {%- if words | select('in', dish.name | lower) | list | count > 0 -%}
+              {%- set hits.dishes = hits.dishes + [dish.name] -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {%- if hits.dishes -%}
+        {%- set ns.found = ns.found + [{
+          'restaurant': state_attr(sensor, 'restaurant') or 'Antell',
+          'url': state_attr(sensor, 'url'),
+          'dishes': hits.dishes,
+        }] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {{ ns.found }}
+
+conditions:
+  - condition: template
+    value_template: "{{ matches | count > 0 }}"
+
+actions:
+  - action: "{{ notify_action }}"
+    data:
+      title: "Lempiruokaa {{ 'huomenna' if check_day == 'tomorrow' else 'tänään' }}!"
+      message: >-
+        {%- for m in matches -%}
+        {{ m.restaurant }}: {{ m.dishes | join(', ') }}{{ '\n' if not loop.last }}
+        {%- endfor -%}
+      data:
+        url: "{{ matches[0].url }}"
+        clickAction: "{{ matches[0].url }}"

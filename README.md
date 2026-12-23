@@ -21,9 +21,10 @@ Näyttää valitsemasi Antell-lounasravintolan päivän lounaan Home Assistantis
 - 🍽️ [**Sensori**](#sensori): päivän pääruoat tilana, ja hinta, lisukkeet, ruokavaliot sekä koko viikko attribuuteissa
 - 🗂️ [**Lounaskortti**](#lounaskortti): kojelautakortti päivän listasta lisukkeineen ja hintoineen sekä viikon päivät, vaalea ja tumma teema
 - 🔔 [**Lounasilmoitus**](#ilmoitus-lounaasta-kun-olet-alueella): ilmoitus puhelimeen valittuna kellonaikana, kun olet töissä
+- ❤️ [**Lempiruokahälytys**](#lempiruokahälytys): ilmoitus, kun lempiruokasi on lounaslistalla
 - 📱 [**Puhelinsovellus**](#puhelinsovellus): sama lounaskortti puhelimessa ilman Home Assistantia
 
-Kortti ja ilmoituksen automaatiopohja tulevat integraation mukana, joten niitä ei tarvitse asentaa erikseen.
+Kortti ja ilmoitusten automaatiopohjat tulevat integraation mukana, joten niitä ei tarvitse asentaa erikseen.
 Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
 
 > Tämä on epävirallinen yhteisöprojekti, eikä Antell ole tehnyt tai hyväksynyt sitä.
@@ -108,6 +109,16 @@ Home Assistantin teemaa (vaalea ja tumma) ja kieltä (suomi tai englanti).
 
 Lisää kortti kojelautaan: **Muokkaa → Lisää kortti → Antell lounaslista**. Korttia ei
 tarvitse asentaa erikseen eikä resurssia lisätä, sillä integraatio lataa sen itse.
+- **Oma ruokavalio:** valitse kortin asetuksista esimerkiksi G, L tai VEG, niin sopivat ruoat korostuvat ja muut
+  himmenevät. Maidoton ruoka sopii myös laktoosittomaan.
+- **Merkkien selitykset:** napauta ruoan merkkejä, niin kortti kertoo, mitä ne tarkoittavat. Merkki **A** tarkoittaa,
+  että ruoka *sisältää allergeeneja*.
+- **Lounasajan tila:** kortti kertoo, milloin lounas avautuu tai sulkeutuu (esim. *Sulkeutuu 45 min päästä*). Kun päivän
+  lounas on päättynyt, kortti näyttää listan seuraavan lounaspäivän.
+
+> [!IMPORTANT]
+> Merkinnät luetaan antell.fi:stä sellaisinaan. Varmista allergeenit aina ravintolan henkilökunnalta.
+
 Asetukset voi valita kortin visuaalisessa editorissa tai YAML:lla:
 
 ```yaml
@@ -116,6 +127,7 @@ entity: sensor.antell_akavatalo_lounas_tanaan
 show_side_dishes: true   # lisukkeet ja jälkiruoat (oletus true)
 show_diets: true         # ruokavaliomerkinnät (oletus true)
 show_week: true          # viikon päivät (oletus true)
+diets: [G, L]            # oma ruokavalio: G, L, VL, M, VEG (oletus tyhjä)
 # title: Lounas         # oma otsikko ravintolan nimen tilalle
 ```
 
@@ -153,6 +165,18 @@ Home Assistantin ilmoituksissa. Blueprintin voi myös tuoda käsin yllä olevall
 Henkilön sijainti tulee Home Assistantin henkilöön liitetystä laitteesta, yleensä
 puhelimen Companion-sovelluksesta. Ilmoitusta napauttamalla aukeaa ravintolan sivu.
 
+## Lempiruokahälytys
+
+Toinen automaatiopohja lähettää ilmoituksen, kun jokin lempiruoistasi on lounaslistalla.
+
+[![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-antell-lounas%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fantell_lounas%2Ffavorite_dish.yaml)
+
+1. Avaa **Asetukset → Automaatiot ja skenaariot → Blueprintit → Antell – lempiruoka listalla** ja luo siitä automaatio.
+   Integraatio asentaa pohjan itse.
+2. Valitse lounassensorit (yksi tai useampi) ja kirjoita lempiruoat omille riveilleen. Käytä sanan alkua ilman
+   päätettä: `lohikei` löytää sekä lohikeiton että lohikeittoa.
+3. Valitse kellonaika, ilmoituspalvelu ja se, tarkistetaanko saman vai seuraavan päivän lista.
+
 ## Puhelinsovellus
 
 Lounaslista toimii myös puhelimessa ilman Home Assistantia ja ilman sovelluskauppaa, iPhonessa ja Androidissa.
@@ -177,6 +201,8 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
 
 - Kortti on sama tiedosto kuin Home Assistantissa (`custom_components/antell_lounas/frontend/antell-lounas-card.js`),
   ja listat luetaan samalla jäsentimellä (`parser.py`). Kun niitä korjataan tässä repossa, korjaus näkyy myös sovelluksessa.
+- **Suosikkiravintolat:** lisää ravintola suosikkeihin kortin yläpuolelta. Suosikkien välillä vaihdetaan yhdellä napautuksella.
+- **Oma ruokavalio:** valitse ruokavaliosi, niin kortti korostaa sopivat ruoat. Valinnat pysyvät puhelimessa.
 - **Lähdetäänkö lounaalle?** -rivi jakaa päivän pääruoat ja linkin kaverille puhelimen omalla jakovalikolla.
 - Ravintolan voi vaihtaa **Vaihda ravintola** -riviltä tai napauttamalla kortin otsikkoa. Valinta jää myös osoitteeseen
   (`?r=helsinki/akavatalo`), joten linkin voi jakaa tai tallentaa.
@@ -256,6 +282,10 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   *Settings → Companion App → Debugging → Reset frontend cache*.
 - **Notification:** a bundled automation blueprint notifies you of today's lunch at a chosen time
   (default 11:00) when you are in a chosen zone.
+- **Favourite dish alert:** a second blueprint notifies you when one of your favourite dishes is on the menu today or
+  tomorrow.
+- **My diet:** pick G, L, VL, M or VEG in the card settings to highlight matching dishes, and tap a dish's labels to see
+  what they mean. *A* means the dish contains allergens. Always check allergens with the restaurant staff.
 
 - **Phone app:** the same card works on a phone without Home Assistant:
   [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/). Open it and add it to your

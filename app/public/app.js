@@ -21,6 +21,8 @@ const ENTITY = "sensor.antell_lounas";
 const BUILD = "__BUILD__"; // app/build.py vaihtaa tähän julkaisun tunnisteen
 const REFRESH = 30 * 60 * 1000;
 const STORE_KEY = "antell-restaurant";
+const FAVORITES_KEY = "antell-favorites";
+const DIETS_KEY = "antell-diets";
 const fi = !/^en\b/i.test(navigator.language || "fi");
 const T = fi
   ? {
@@ -45,6 +47,13 @@ const T = fi
       installButton: "Asenna",
       ios: "Avaa Jaa-valikko ja valitse Lisää Koti-valikkoon.",
       close: "Sulje",
+      favorites: "Suosikkiravintolat",
+      addFavorite: "Lisää suosikkeihin",
+      removeFavorite: "Poista suosikeista",
+      diet: "Oma ruokavalio",
+      dietNone: "Korosta sinulle sopivat ruoat",
+      dietHelp: "Valinta muistetaan tässä puhelimessa. Varmista allergeenit ravintolan henkilökunnalta.",
+      diets: { G: "Gluteeniton", L: "Laktoositon", VL: "Vähälaktoosinen", M: "Maidoton", VEG: "Vegaaninen" },
       users: ["≈ 1 käyttäjä viimeisen 7 päivän aikana", "≈ {n} käyttäjää viimeisen 7 päivän aikana"],
       about: "Epävirallinen sovellus. Lounaslistat: antell.fi. Antell ei ole tehnyt tätä sovellusta.",
     }
@@ -70,6 +79,13 @@ const T = fi
       installButton: "Install",
       ios: "Open the Share menu and choose Add to Home Screen.",
       close: "Close",
+      favorites: "Favourite restaurants",
+      addFavorite: "Add to favourites",
+      removeFavorite: "Remove from favourites",
+      diet: "My diet",
+      dietNone: "Highlight the dishes that suit you",
+      dietHelp: "Remembered on this phone. Check allergens with the restaurant staff.",
+      diets: { G: "Gluten-free", L: "Lactose-free", VL: "Low-lactose", M: "Milk-free", VEG: "Vegan" },
       users: ["≈ 1 user in the last 7 days", "≈ {n} users in the last 7 days"],
       about: "Unofficial app. Menus in Finnish from antell.fi. Not made by Antell.",
     };
@@ -86,11 +102,23 @@ $("picker-cancel").textContent = T.cancel;
 $("change-title").textContent = T.change;
 $("change-note").textContent = T.changeNote;
 $("share-title").textContent = T.share;
+$("favorites").setAttribute("aria-label", T.favorites);
+$("diet-title").textContent = T.diet;
+$("diet-help").textContent = T.dietHelp;
 $("share-note").textContent = T.shareNote;
 
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* yksityinen selaus */ } },
+};
+// Luettelo tekstejä muistista. Rikkinäinen tai vieras arvo ei saa estää sovellusta avautumasta.
+const storedList = (key, valid) => {
+  try {
+    const list = JSON.parse(store.get(key));
+    return Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === "string" && valid(x)))] : [];
+  } catch {
+    return [];
+  }
 };
 const KEY_RE = /^[a-z0-9-]+\/[a-z0-9-]+$/;
 
@@ -178,20 +206,114 @@ function choose(key) {
   const url = new URL(location.href);
   url.searchParams.set("r", key);
   history.replaceState(null, "", url);
+  drawFavorites();
   loadMenu();
 }
 
+// --- Suosikkiravintolat ---------------------------------------------------
+
+let favorites = storedList(FAVORITES_KEY, (k) => KEY_RE.test(k));
+const STAR = "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z";
+const STAR_OUTLINE = "M12,15.39L8.24,17.66L9.23,13.38L5.91,10.5L10.29,10.13L12,6.09L13.71,10.13L18.09,10.5L14.77,13.38L15.76,17.66M22,9.24L14.81,8.63L12,2L9.19,8.63L2,9.24L7.45,13.97L5.82,21L12,17.27L18.18,21L16.54,13.97L22,9.24Z";
+
+function svgIcon(path) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", path);
+  svg.append(p);
+  return svg;
+}
+
+function drawFavorites() {
+  $("favorites").hidden = !restaurant || !index;
+  if ($("favorites").hidden) return;
+  // Listalta poistunut ravintola jää muistiin, mutta sitä ei näytetä.
+  const chips = favorites.filter(restaurantName).map((key) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = restaurantName(key).replace(/^Antell\s+/i, "");
+    if (key === restaurant) chip.setAttribute("aria-current", "true");
+    chip.addEventListener("click", () => {
+      closePicker();
+      choose(key);
+      $("favorites").querySelector("[aria-current]")?.focus({ preventScroll: true });
+    });
+    return chip;
+  });
+  const saved = favorites.includes(restaurant);
+  const label = saved ? T.removeFavorite : T.addFavorite;
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "chip star";
+  star.append(svgIcon(saved ? STAR : STAR_OUTLINE));
+  // Teksti näkyy, kunnes ensimmäinen suosikki on lisätty. Sen jälkeen tähti riittää.
+  if (chips.length) {
+    star.setAttribute("aria-label", label);
+    star.title = label;
+  } else {
+    star.append(label);
+  }
+  star.addEventListener("click", () => {
+    favorites = saved ? favorites.filter((k) => k !== restaurant) : [...favorites, restaurant];
+    store.set(FAVORITES_KEY, JSON.stringify(favorites));
+    drawFavorites();
+    $("favorites").querySelector(".star").focus({ preventScroll: true });
+  });
+  $("favorites").replaceChildren(star, ...chips);
+  $("favorites").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+// --- Oma ruokavalio -------------------------------------------------------
+
+let diets = storedList(DIETS_KEY, (d) => d in T.diets);
+
+function drawDiets() {
+  $("diet-note").textContent = diets.length ? diets.map((d) => T.diets[d]).join(", ") : T.dietNone;
+  for (const button of $("diet-choices").children) {
+    button.setAttribute("aria-pressed", String(diets.includes(button.dataset.diet)));
+  }
+}
+
+$("diet-choices").append(...Object.entries(T.diets).map(([id, name]) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip";
+  button.dataset.diet = id;
+  button.textContent = name;
+  button.addEventListener("click", () => {
+    diets = Object.keys(T.diets).filter((d) => (d === id ? !diets.includes(d) : diets.includes(d)));
+    store.set(DIETS_KEY, JSON.stringify(diets));
+    drawDiets();
+    card?.setConfig(cardConfig());
+  });
+  return button;
+}));
+drawDiets();
+$("diet").addEventListener("click", () => {
+  const open = $("diet-panel").hidden;
+  $("diet-panel").hidden = !open;
+  $("diet").setAttribute("aria-expanded", String(open));
+});
+
 // --- Kortti --------------------------------------------------------------
 
+const cardConfig = () => ({ entity: ENTITY, diets });
+
 function draw() {
+  $("diet").hidden = !data;
   if (!data) {
+    $("diet-panel").hidden = true;
+    $("diet").setAttribute("aria-expanded", "false");
     $("card").replaceChildren();
     $("share").hidden = true;
     return;
   }
   if (!card) {
     card = document.createElement("antell-lounas-card");
-    card.setConfig({ entity: ENTITY });
+    card.setConfig(cardConfig());
     card.addEventListener("hass-more-info", (e) => {
       e.stopPropagation();
       openPicker();

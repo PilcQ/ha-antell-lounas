@@ -9,7 +9,7 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.3.4";
+const CARD_VERSION = "0.4.0";
 
 const STRINGS = {
   fi: {
@@ -34,6 +34,23 @@ const STRINGS = {
     show_side_dishes: "Näytä lisukkeet ja jälkiruoat",
     show_diets: "Näytä ruokavaliomerkinnät",
     show_week: "Näytä viikon päivät",
+    diets: "Oma ruokavalio (sopivat ruoat korostetaan)",
+    opens_in: (n) => `Avautuu ${n} min päästä`,
+    closes_in: (n) => `Sulkeutuu ${n} min päästä`,
+    open: "Avoinna nyt",
+    ended: "Tämän päivän lounas päättyi",
+    explain: "Mitä merkit tarkoittavat?",
+    suits: "Sopii ruokavalioosi",
+    check: "Varmista allergeenit ravintolan henkilökunnalta.",
+    marks: {
+      A: "Sisältää allergeeneja",
+      G: "Gluteeniton, valmistettu tiloissa, joissa käsitellään gluteenia",
+      L: "Laktoositon",
+      M: "Maidoton",
+      VL: "Vähälaktoosinen",
+      VEG: "Vegaaninen",
+      "PYYDÄ GLUT.": "Gluteeniton vaihtoehto saatavilla pyydettäessä",
+    },
   },
   en: {
     name: "Antell lunch menu",
@@ -57,11 +74,33 @@ const STRINGS = {
     show_side_dishes: "Show side dishes and desserts",
     show_diets: "Show diet labels",
     show_week: "Show week days",
+    diets: "My diet (matching dishes are highlighted)",
+    opens_in: (n) => `Opens in ${n} min`,
+    closes_in: (n) => `Closes in ${n} min`,
+    open: "Open now",
+    ended: "Today's lunch has ended",
+    explain: "What do the labels mean?",
+    suits: "Suits your diet",
+    check: "Check allergens with the restaurant staff.",
+    marks: {
+      A: "Contains allergens",
+      G: "Gluten-free, made in a kitchen that handles gluten",
+      L: "Lactose-free",
+      M: "Milk-free",
+      VL: "Low-lactose",
+      VEG: "Vegan",
+      "PYYDÄ GLUT.": "Gluten-free option available on request",
+    },
   },
 };
 
 const lang = (hass) => {
   const code = (hass?.locale?.language || hass?.language || "en").slice(0, 2);
+  return STRINGS[code] ? code : "en";
+};
+// Asetuslomake ei saa hass-oliota, joten kieli luetaan Home Assistantin sivulta.
+const formLang = () => {
+  const code = (document.documentElement.lang || navigator.language || "en").slice(0, 2);
   return STRINGS[code] ? code : "en";
 };
 const t = (hass, key) => STRINGS[lang(hass)][key];
@@ -76,19 +115,82 @@ const localDate = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
-const todayIso = () => {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+
+// Ravintolat ovat Suomessa, joten päivä ja kellonaika luetaan Suomen ajassa laitteen aikavyöhykkeestä riippumatta.
+const FI_TIME = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" });
+const finnishNow = () => {
+  const [date, time] = FI_TIME.format(new Date()).split(" ");
+  const [h, m] = time.split(":").map(Number);
+  return { date, minutes: h * 60 + m };
+};
+const todayIso = () => finnishNow().date;
+
+const hasDishes = (day) => (day?.groups || []).some((g) => (g.dishes || []).length);
+
+// "10.45 – 13.30" -> [645, 810] minuutteina keskiyöstä, tai null jos aikaa ei tunnisteta.
+const parseHours = (hours) => {
+  const m = String(hours || "").match(/(\d{1,2})(?:[.:](\d{2}))?\s*[–—-]\s*(\d{1,2})(?:[.:](\d{2}))?/);
+  if (!m) return null;
+  const start = Number(m[1]) * 60 + Number(m[2] || 0);
+  const end = Number(m[3]) * 60 + Number(m[4] || 0);
+  return end > start ? [start, end] : null;
+};
+
+const hoursFor = (week, iso) => {
+  const weekday = (localDate(iso).getDay() + 6) % 7;
+  return (week || []).find((h) => (h.weekdays || []).includes(weekday))?.hours;
+};
+
+// Lounasajan vaihe. Minuutit kerrotaan vain viimeisen tunnin ajalta: muuten kellonaika riittää.
+const lunchPhase = (hours, minutes) => {
+  const range = parseHours(hours);
+  if (!range) return null;
+  const [start, end] = range;
+  if (minutes >= end) return { key: "ended" };
+  if (minutes >= start) return end - minutes <= 60 ? { key: "closes_in", n: end - minutes } : { key: "open" };
+  return start - minutes <= 60 ? { key: "opens_in", n: start - minutes } : null;
+};
+
+// Ruokavaliot, jotka voi valita. A ei ole mukana: se tarkoittaa "sisältää allergeeneja".
+const DIET_CHOICES = ["G", "L", "VL", "M", "VEG"];
+// Maidoton ruoka on myös laktoositon, ja laktoositon myös vähälaktoosinen.
+const DIET_COVERED_BY = { L: ["L", "M"], VL: ["VL", "L", "M"] };
+
+// "yes": täyttää kaikki valinnat, "ask": gluteenittoman saa pyytämällä, "no": ei merkintää.
+const dietMatch = (marks, wanted) => {
+  const have = (marks || []).map((x) => x.toUpperCase());
+  let result = "yes";
+  for (const diet of wanted) {
+    if ((DIET_COVERED_BY[diet] || [diet]).some((x) => have.includes(x))) continue;
+    if (diet === "G" && have.includes("PYYDÄ GLUT.")) result = "ask";
+    else return "no";
+  }
+  return result;
 };
 
 const ICON_FORK = "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z";
+
+const ICON_CHECK = "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";
 
 class AntellLounasCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._selected = null;
+    this._selected = null; // käyttäjän valitsema päivä
+    this._selectedOn = null; // päivä, jona valinta tehtiin
+    this._explained = null; // ruoka, jonka merkkien selitys on auki
     this._lastKey = null;
+  }
+
+  connectedCallback() {
+    // Lounasajan tila etenee, vaikka sensori ei muuttuisi.
+    clearInterval(this._timer);
+    this._timer = setInterval(() => this._refresh(), 20000);
+    this._refresh();
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
   }
 
   static getStubConfig(hass) {
@@ -112,6 +214,16 @@ class AntellLounasCard extends HTMLElement {
             { name: "show_week", selector: { boolean: {} } },
           ],
         },
+        {
+          name: "diets",
+          selector: {
+            select: {
+              multiple: true,
+              mode: "list",
+              options: DIET_CHOICES.map((value) => ({ value, label: `${value} – ${STRINGS[formLang()].marks[value].split(",")[0]}` })),
+            },
+          },
+        },
       ],
       computeLabel: (schema, hass) => STRINGS[lang(hass)][schema.name] || schema.name,
     };
@@ -127,12 +239,37 @@ class AntellLounasCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    const state = hass?.states?.[this._config?.entity];
-    const key = `${state?.last_updated}|${lang(hass)}|${hass?.themes?.darkMode}|${todayIso()}`;
+    this._refresh();
+  }
+
+  get _diets() {
+    const value = this._config?.diets;
+    return (Array.isArray(value) ? value : value ? [value] : [])
+      .map((x) => String(x).toUpperCase())
+      .filter((x) => DIET_CHOICES.includes(x));
+  }
+
+  // Piirretään uudelleen vain, kun jokin näkyvä muuttuu.
+  _refresh() {
+    const hass = this._hass;
+    if (!hass || !this._config) return;
+    const state = hass.states?.[this._config.entity];
+    const now = finnishNow();
+    const phase = lunchPhase(hoursFor(state?.attributes?.lunch_hours_week, now.date), now.minutes);
+    const key = [state?.state, state?.last_updated, lang(hass), hass.themes?.darkMode, now.date, phase?.key, phase?.n].join("|");
     if (key !== this._lastKey) {
       this._lastKey = key;
       this._render();
     }
+  }
+
+  // Näytettävä päivä: käyttäjän valinta, muuten tänään, ja lounaan päätyttyä listan seuraava lounaspäivä.
+  _shownDate(week, today, ended) {
+    const dates = week.map((d) => d.date);
+    if (this._selectedOn === today && dates.includes(this._selected)) return this._selected;
+    const next = week.find((d) => d.date > today && hasDishes(d))?.date;
+    if (dates.includes(today)) return (ended && next) || today;
+    return dates.find((d) => d > today) || dates[dates.length - 1] || today;
   }
 
   getCardSize() {
@@ -172,7 +309,7 @@ class AntellLounasCard extends HTMLElement {
   _renderDay(day) {
     const cfg = this._config;
     const hass = this._hass;
-    if (!day || !(day.groups || []).some((g) => (g.dishes || []).length)) {
+    if (!hasDishes(day)) {
       return `<div class="empty">${esc(t(hass, "no_lunch"))}</div>`;
     }
     let groups = day.groups.filter((g) => (g.dishes || []).length || g.price);
@@ -184,15 +321,31 @@ class AntellLounasCard extends HTMLElement {
         groups = groups.map((g) => ({ ...g, dishes: (g.dishes || []).slice(0, 1) }));
       }
     }
+    const wanted = this._diets;
     return groups
-      .map((g) => {
+      .map((g, gi) => {
         const dishes = (g.dishes || [])
-          .map((d) => {
-            const diets =
-              cfg.show_diets && d.diets?.length
-                ? `<span class="diets">${d.diets.map((x) => `<span class="diet${x === "VEG" ? " veg" : ""}">${esc(x)}</span>`).join("")}</span>`
+          .map((d, di) => {
+            const id = `${day.date}/${gi}/${di}`;
+            const match = wanted.length ? dietMatch(d.diets, wanted) : "";
+            const tick =
+              match === "yes"
+                ? `<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="${esc(t(hass, "suits"))}"><path d="${ICON_CHECK}"/></svg>`
                 : "";
-            return `<li class="dish" data-more-info>${esc(d.name)}${diets}</li>`;
+            const shown = cfg.show_diets && d.diets?.length;
+            const open = shown && this._explained === id;
+            const diets = shown
+              ? `<button type="button" class="diets" data-explain="${esc(id)}" aria-expanded="${open}" title="${esc(t(hass, "explain"))}">${d.diets
+                  .map((x) => `<span class="diet${x === "VEG" ? " veg" : ""}">${esc(x)}</span>`)
+                  .join("")}</button>`
+              : "";
+            const marks = t(hass, "marks");
+            const legend = open
+              ? `<div class="legend"><dl>${d.diets
+                  .map((x) => `<dt>${esc(x)}</dt><dd>${esc(marks[x.toUpperCase()] || x)}</dd>`)
+                  .join("")}</dl><p>${esc(t(hass, "check"))}</p></div>`
+              : "";
+            return `<li class="dish ${match}" data-more-info>${tick}<span class="dish-name">${esc(d.name)}</span>${diets}${legend}</li>`;
           })
           .join("");
         const price = g.price ? `<span class="group-price">${esc(g.price)}</span>` : "";
@@ -224,23 +377,28 @@ class AntellLounasCard extends HTMLElement {
       const a = state.attributes;
       headerName = this._config.title || a.restaurant || a.friendly_name || "Antell";
       const week = (a.week_menu || []).slice().sort((x, y) => x.date.localeCompare(y.date));
-      const dates = week.map((d) => d.date);
-      if (!this._selected || !dates.includes(this._selected)) {
-        this._selected = dates.includes(today) ? today : dates.find((d) => d > today) || dates[dates.length - 1] || today;
+      const now = finnishNow();
+      const todayMenu = week.find((d) => d.date === today);
+      const phase = hasDishes(todayMenu) ? lunchPhase(hoursFor(a.lunch_hours_week, today), now.minutes) : null;
+      const shownDate = this._shownDate(week, today, phase?.key === "ended");
+      const day = week.find((d) => d.date === shownDate);
+      let status = "";
+      // Tila koskee tätä päivää: se näkyy tämän päivän kohdalla ja silloin, kun kortti siirtyi itse seuraavaan päivään.
+      if (phase && (shownDate === today || (phase.key === "ended" && this._selectedOn !== today))) {
+        const text = t(hass, phase.key);
+        status = `<span class="status ${phase.key}">${esc(phase.n ? text(phase.n) : text)}</span>`;
       }
-      const day = week.find((d) => d.date === this._selected);
       const price = day?.price || (day?.groups || []).map((g) => g.price).find(Boolean);
       if (price) chip = `<span class="chip">${esc(price)}</span>`;
-      const weekday = (localDate(this._selected).getDay() + 6) % 7;
-      const hours = (a.lunch_hours_week || []).find((h) => (h.weekdays || []).includes(weekday))?.hours;
+      const hours = hoursFor(a.lunch_hours_week, shownDate);
       if (hours) {
         const shown = lang(hass) === "fi" ? hours : hours.replace(/(\d{1,2})\.(\d{2})/g, "$1:$2");
         subtitle = `<span class="hours">${esc(t(hass, "lunch"))} ${esc(shown.replace(/\s*[–-]\s*/, "–"))}</span>`;
       }
 
-      const label = this._dayLabel(this._selected, today);
+      const label = this._dayLabel(shownDate, today);
       const dayTitle = `<div class="day-title"><span class="rel">${esc(label.rel || label.weekday)}</span>
-          <span class="date">${esc(label.rel ? `${label.weekday} ${label.date}` : label.date)}</span></div>`;
+          <span class="date">${esc(label.rel ? `${label.weekday} ${label.date}` : label.date)}</span>${status}</div>`;
 
       let weekHtml = "";
       if (this._config.show_week && week.length) {
@@ -249,11 +407,11 @@ class AntellLounasCard extends HTMLElement {
           <div class="week">${week
             .map((d) => {
               const l = this._dayLabel(d.date, today);
-              const has = (d.groups || []).some((g) => (g.dishes || []).length);
-              const cls = ["tile", d.date === this._selected ? "sel" : "", d.date === today ? "today" : "", has ? "" : "none", d.date < today ? "past" : ""]
+              const has = hasDishes(d);
+              const cls = ["tile", d.date === shownDate ? "sel" : "", d.date === today ? "today" : "", has ? "" : "none", d.date < today ? "past" : ""]
                 .filter(Boolean)
                 .join(" ");
-              return `<button class="${cls}" data-date="${esc(d.date)}"><span class="wd">${esc(l.weekday)}</span><span class="dt">${esc(l.date)}</span></button>`;
+              return `<button type="button" class="${cls}" aria-pressed="${d.date === shownDate}" data-date="${esc(d.date)}"><span class="wd">${esc(l.weekday)}</span><span class="dt">${esc(l.date)}</span></button>`;
             })
             .join("")}</div>`;
       }
@@ -267,6 +425,9 @@ class AntellLounasCard extends HTMLElement {
           <span>${esc(t(hass, "updated"))} ${esc(this._ago(state.last_updated))}</span></div>`;
     }
 
+    // Piirto korvaa painikkeet, joten näppäimistön kohdistus palautetaan samaan painikkeeseen.
+    const active = this.shadowRoot.activeElement?.dataset;
+    const focus = active?.date ? `[data-date="${active.date}"]` : active?.explain ? `[data-explain="${active.explain}"]` : null;
     this.shadowRoot.innerHTML = `<style>${AntellLounasCard.styles}</style>
       <ha-card>
         <div class="header" data-more-info>
@@ -282,9 +443,20 @@ class AntellLounasCard extends HTMLElement {
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._selected = el.dataset.date;
+        this._selectedOn = todayIso();
+        this._explained = null;
         this._render();
       })
     );
+    this.shadowRoot.querySelectorAll("[data-explain]").forEach((el) =>
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._explained = this._explained === el.dataset.explain ? null : el.dataset.explain;
+        this._render();
+      })
+    );
+    this.shadowRoot.querySelectorAll(".legend").forEach((el) => el.addEventListener("click", (ev) => ev.stopPropagation()));
+    if (focus) this.shadowRoot.querySelector(focus)?.focus({ preventScroll: true });
   }
 
   static get styles() {
@@ -306,9 +478,11 @@ class AntellLounasCard extends HTMLElement {
         border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: 0.9em; white-space: nowrap;
       }
       .content { padding: 4px 16px 8px; }
-      .day-title { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 6px; }
+      .day-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 4px 0 6px; }
       .rel { font-size: 1.1em; font-weight: 600; color: var(--primary-text-color); text-transform: capitalize; }
       .date { color: var(--secondary-text-color); }
+      .status { margin-left: auto; font-size: 0.85em; color: var(--secondary-text-color); }
+      .status.open, .status.closes_in { font-weight: 600; color: var(--primary-text-color); }
       .group { padding: 8px 0; border-top: 1px solid var(--divider-color, rgba(127,127,127,0.2)); }
       .group:first-child { border-top: none; }
       .group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -326,7 +500,24 @@ class AntellLounasCard extends HTMLElement {
         content: ""; position: absolute; left: 2px; top: 0.85em; width: 6px; height: 6px; border-radius: 50%;
         background: #43a047;
       }
-      .diets { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+      .dish.yes .dish-name { font-weight: 600; }
+      .dish.yes::before { display: none; }
+      .tick { position: absolute; left: -4px; top: 0.4em; width: 16px; height: 16px; fill: #43a047; }
+      .dish.no .dish-name { color: var(--secondary-text-color); }
+      .dish.no::before { background: var(--secondary-text-color); opacity: 0.5; }
+      .diets {
+        display: inline-flex; gap: 3px; flex-wrap: wrap; margin: -8px -6px; padding: 8px 6px;
+        border: 0; background: none; font: inherit; cursor: pointer; border-radius: 6px;
+      }
+      .diets:focus-visible, .tile:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
+      .legend {
+        flex-basis: 100%; margin: 2px 0 6px; padding: 8px 10px; border-radius: 8px; cursor: default; font-size: 0.85em;
+        background: var(--secondary-background-color, rgba(127,127,127,0.12));
+      }
+      .legend dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+      .legend dt { font-weight: 700; }
+      .legend dd { margin: 0; }
+      .legend p { margin: 6px 0 0; color: var(--secondary-text-color); }
       .diet {
         font-size: 0.68em; font-weight: 600; padding: 1px 5px; border-radius: 4px;
         color: var(--secondary-text-color); background: var(--secondary-background-color, rgba(127,127,127,0.12));

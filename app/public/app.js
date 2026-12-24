@@ -35,6 +35,10 @@ const T = fi
       city: "Kaupunki",
       restaurant: "Ravintola",
       ok: "Näytä lounas",
+      nearest: "Lähin ravintola",
+      locating: "Haetaan sijaintia…",
+      noLocation: "Sijaintia ei saatu. Valitse kaupunki listasta.",
+      nearestFound: (r, km) => `Lähin: ${r}, noin ${km}`,
       cancel: "Peruuta",
       change: "Vaihda ravintola",
       changeNote: "Valinta muistetaan tässä puhelimessa",
@@ -55,7 +59,7 @@ const T = fi
       dietHelp: "Valinta muistetaan tässä puhelimessa. Varmista allergeenit ravintolan henkilökunnalta.",
       diets: { G: "Gluteeniton", L: "Laktoositon", VL: "Vähälaktoosinen", M: "Maidoton", VEG: "Vegaaninen" },
       users: ["≈ 1 käyttäjä viimeisen 7 päivän aikana", "≈ {n} käyttäjää viimeisen 7 päivän aikana"],
-      about: "Epävirallinen sovellus. Lounaslistat: antell.fi. Antell ei ole tehnyt tätä sovellusta.",
+      about: "Epävirallinen sovellus. Lounaslistat: antell.fi. Antell ei ole tehnyt tätä sovellusta. Sijainnit © OpenStreetMapin tekijät.",
     }
   : {
       loading: "Loading the lunch menu…",
@@ -67,6 +71,10 @@ const T = fi
       city: "City",
       restaurant: "Restaurant",
       ok: "Show lunch",
+      nearest: "Nearest restaurant",
+      locating: "Locating…",
+      noLocation: "Location not available. Choose a city from the list.",
+      nearestFound: (r, km) => `Nearest: ${r}, about ${km}`,
       cancel: "Cancel",
       change: "Change restaurant",
       changeNote: "Remembered on this phone",
@@ -87,7 +95,7 @@ const T = fi
       dietHelp: "Remembered on this phone. Check allergens with the restaurant staff.",
       diets: { G: "Gluten-free", L: "Lactose-free", VL: "Low-lactose", M: "Milk-free", VEG: "Vegan" },
       users: ["≈ 1 user in the last 7 days", "≈ {n} users in the last 7 days"],
-      about: "Unofficial app. Menus in Finnish from antell.fi. Not made by Antell.",
+      about: "Unofficial app. Menus in Finnish from antell.fi. Not made by Antell. Locations © OpenStreetMap contributors.",
     };
 
 const $ = (id) => document.getElementById(id);
@@ -99,6 +107,7 @@ $("city-label").textContent = T.city;
 $("restaurant-label").textContent = T.restaurant;
 $("picker-ok").textContent = T.ok;
 $("picker-cancel").textContent = T.cancel;
+$("nearest-label").textContent = T.nearest;
 $("change-title").textContent = T.change;
 $("change-note").textContent = T.changeNote;
 $("share-title").textContent = T.share;
@@ -167,16 +176,61 @@ function fillRestaurants(cityId, selected) {
   $("restaurant").replaceChildren(...city.restaurants.map((r) => {
     // Kaikki ovat Antelleja, joten etuliite jätetään pois, jotta lounasaika mahtuu kapeallekin näytölle.
     const name = r.name.replace(/^Antell\s+/i, "");
-    const hours = lunchHours(r);
-    return new Option(hours ? `${name} · ${hours}` : name, r.id, false, r.id === selected);
+    // Kaupungin ainoan ravintolan etäisyys näkyy jo kaupungin perässä.
+    const km = city.restaurants.length > 1 ? distance(r) : null;
+    const label = [name, km === null ? "" : formatKm(km), lunchHours(r)].filter(Boolean).join(" · ");
+    return new Option(label, r.id, false, r.id === selected);
   }));
 }
+
+function fillCities(selected) {
+  const away = (c) => Math.min(...c.restaurants.map((r) => distance(r) ?? Infinity));
+  const cities = origin ? [...index.cities].sort((a, b) => away(a) - away(b)) : index.cities;
+  $("city").replaceChildren(...cities.map((c) => {
+    const label = Number.isFinite(away(c)) ? `${c.name} · ${formatKm(away(c))}` : c.name;
+    return new Option(label, c.id, false, c.id === selected);
+  }));
+}
+
+// --- Lähin ravintola ------------------------------------------------------
+
+// Sijainti pysyy puhelimessa: etäisyydet lasketaan täällä eikä sijaintia lähetetä eikä tallenneta.
+let origin = null;
+
+function distance(r) {
+  if (!origin || !Number.isFinite(r.lat) || !Number.isFinite(r.lon)) return null;
+  const rad = Math.PI / 180;
+  const a = Math.sin(((r.lat - origin.lat) * rad) / 2) ** 2
+    + Math.cos(origin.lat * rad) * Math.cos(r.lat * rad) * Math.sin(((r.lon - origin.lon) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+
+const formatKm = (km) =>
+  `${new Intl.NumberFormat(fi ? "fi-FI" : "en-GB", { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km)} km`;
+
+function chooseNearest(coords) {
+  origin = { lat: coords.latitude, lon: coords.longitude };
+  const all = index.cities.flatMap((c) => c.restaurants.map((r) => ({ city: c.id, r, km: distance(r) })));
+  const best = all.filter((x) => x.km !== null).sort((a, b) => a.km - b.km)[0];
+  if (!best) return ($("nearest-status").textContent = T.noLocation);
+  fillCities(best.city);
+  fillRestaurants(best.city, best.r.id);
+  $("nearest-status").textContent = T.nearestFound(best.r.name, formatKm(best.km));
+}
+
+$("nearest").addEventListener("click", () => {
+  const failed = () => ($("nearest-status").textContent = T.noLocation);
+  if (!navigator.geolocation) return failed();
+  $("nearest-status").textContent = T.locating;
+  navigator.geolocation.getCurrentPosition((pos) => chooseNearest(pos.coords), failed, { timeout: 10000, maximumAge: 300000 });
+});
 
 function openPicker() {
   if (!index) return;
   const current = restaurant && index.cities.find((c) => c.restaurants.some((r) => r.id === restaurant));
   const cityId = current?.id || index.cities[0]?.id;
-  $("city").replaceChildren(...index.cities.map((c) => new Option(c.name, c.id, false, c.id === cityId)));
+  $("nearest-status").textContent = "";
+  fillCities(cityId);
   fillRestaurants(cityId, restaurant);
   $("picker-cancel").hidden = !data;
   $("picker").hidden = false;

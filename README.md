@@ -115,6 +115,7 @@ tarvitse asentaa erikseen eikä resurssia lisätä, sillä integraatio lataa sen
   että ruoka *sisältää allergeeneja*.
 - **Lounasajan tila:** kortti kertoo, milloin lounas avautuu tai sulkeutuu (esim. *Sulkeutuu 45 min päästä*). Kun päivän
   lounas on päättynyt, kortti näyttää listan seuraavan lounaspäivän.
+- **Seuraava lounas:** jos päivälle ei ole lounasta, kortti kertoo listan seuraavan lounaspäivän, ja napautus avaa sen.
 
 > [!IMPORTANT]
 > Merkinnät luetaan antell.fi:stä sellaisinaan. Varmista allergeenit aina ravintolan henkilökunnalta.
@@ -180,7 +181,7 @@ Toinen automaatiopohja lähettää ilmoituksen, kun jokin lempiruoistasi on loun
 ## Puhelinsovellus
 
 Lounaslista toimii myös puhelimessa ilman Home Assistantia ja ilman sovelluskauppaa, iPhonessa ja Androidissa.
-Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
+Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne. **Lähin ravintola** valitsee ne puolestasi puhelimen sijainnin perusteella. Sijainti pysyy puhelimessa.
 
 > [!TIP]
 > **Avaa sovellus:** [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/)
@@ -198,6 +199,7 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
 >   **Lisää aloitusnäytölle** → **Asenna**.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus.png" alt="Puhelinsovellus: Antell Akavatalon päivän lounas, ravintolan vaihto ja jakaminen" width="320">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus-lahin.png" alt="Ravintolan valinta: Lähin ravintola -painike, kaupunki ja ravintola etäisyyksineen" width="320">
 
 - Kortti on sama tiedosto kuin Home Assistantissa (`custom_components/antell_lounas/frontend/antell-lounas-card.js`),
   ja listat luetaan samalla jäsentimellä (`parser.py`). Kun niitä korjataan tässä repossa, korjaus näkyy myös sovelluksessa.
@@ -213,7 +215,7 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne.
   tunnisteen ja kertoo sen enintään kerran päivässä Supabaseen ([`supabase/migrations/`](supabase/migrations/)).
   Nimeä, IP-osoitetta tai muuta tietoa ei tallenneta, ja yli viikon vanhat rivit poistetaan.
 
-Sovelluksen omat tiedostot ovat kansiossa [`app/`](app/). Kokeile paikallisesti:
+Sovelluksen omat tiedostot ovat kansiossa [`app/`](app/). Ravintoloiden sijainnit ovat tiedostossa [`coordinates.json`](app/coordinates.json) (© [OpenStreetMapin tekijät](https://www.openstreetmap.org/copyright), ODbL). Lisää uusi ravintola sinne, kun julkaisu varoittaa puuttuvasta sijainnista. Kokeile paikallisesti:
 `OFFLINE=1 python app/build.py && python -m http.server -d app/dist` (ilman listoja), tai ilman `OFFLINE`-muuttujaa
 oikeilla listoilla.
 

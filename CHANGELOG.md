@@ -1,5 +1,10 @@
 # Muutosloki / Changelog
 
+## 0.5.0 – 2026-12-24
+
+- **Seuraava lounas:** kun päivälle ei ole lounasta, kortti näyttää listan seuraavan lounaspäivän, ja napautus avaa sen.
+- **Puhelinsovellus, lähin ravintola:** uusi painike valitsee lähimmän ravintolan ja näyttää etäisyydet. Sijaintisi pysyy puhelimessa.
+
 ## 0.4.1 – 2026-12-23
 
 - Kortin tilalla saattoi näkyä virhe "Custom element doesn't exist", kun Home Assistant avattiin. Kortti odottaa nyt, että Home Assistant on valmis.

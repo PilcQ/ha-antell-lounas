@@ -9,7 +9,7 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.4.1";
+const CARD_VERSION = "0.5.0";
 
 const STRINGS = {
   fi: {
@@ -20,6 +20,8 @@ const STRINGS = {
     tomorrow: "Huomenna",
     week: "Viikko",
     no_lunch: "Ei lounasta tänä päivänä",
+    next_lunch: "Seuraava lounas",
+    next_unknown: "Seuraava lounaspäivä ei ole vielä listalla.",
     no_menu: "Lounaslistaa ei ole saatavilla",
     unavailable: "Sensori ei ole käytettävissä",
     pick_entity: "Valitse Antell lounaslista -sensori",
@@ -60,6 +62,8 @@ const STRINGS = {
     tomorrow: "Tomorrow",
     week: "Week",
     no_lunch: "No lunch on this day",
+    next_lunch: "Next lunch",
+    next_unknown: "The next lunch day is not on the menu yet.",
     no_menu: "No lunch menu available",
     unavailable: "Sensor is unavailable",
     pick_entity: "Choose an Antell lunch menu sensor",
@@ -126,6 +130,7 @@ const finnishNow = () => {
 const todayIso = () => finnishNow().date;
 
 const hasDishes = (day) => (day?.groups || []).some((g) => (g.dishes || []).length);
+const nextLunchDay = (week, after) => week.find((d) => d.date > after && hasDishes(d));
 
 // "10.45 – 13.30" -> [645, 810] minuutteina keskiyöstä, tai null jos aikaa ei tunnisteta.
 const parseHours = (hours) => {
@@ -267,7 +272,7 @@ class AntellLounasCard extends HTMLElement {
   _shownDate(week, today, ended) {
     const dates = week.map((d) => d.date);
     if (this._selectedOn === today && dates.includes(this._selected)) return this._selected;
-    const next = week.find((d) => d.date > today && hasDishes(d))?.date;
+    const next = nextLunchDay(week, today)?.date;
     if (dates.includes(today)) return (ended && next) || today;
     return dates.find((d) => d > today) || dates[dates.length - 1] || today;
   }
@@ -306,11 +311,22 @@ class AntellLounasCard extends HTMLElement {
     return { rel, weekday, date };
   }
 
-  _renderDay(day) {
+  // Lounaaton päivä: seuraava lounaspäivä yhdellä napautuksella, jos se on jo listalla.
+  _renderNoLunch(day, week, today) {
+    const hass = this._hass;
+    const empty = `<div class="empty">${esc(t(hass, "no_lunch"))}`;
+    if (!day || day.date < today) return `${empty}</div>`;
+    const next = nextLunchDay(week, day.date);
+    if (!next) return `${empty}<div class="next-unknown">${esc(t(hass, "next_unknown"))}</div></div>`;
+    const l = this._dayLabel(next.date, today);
+    return `${empty}<button type="button" class="next" data-date="${esc(next.date)}">${esc(t(hass, "next_lunch"))}: ${esc(l.weekday)} ${esc(l.date)}</button></div>`;
+  }
+
+  _renderDay(day, week, today) {
     const cfg = this._config;
     const hass = this._hass;
     if (!hasDishes(day)) {
-      return `<div class="empty">${esc(t(hass, "no_lunch"))}</div>`;
+      return this._renderNoLunch(day, week, today);
     }
     let groups = day.groups.filter((g) => (g.dishes || []).length || g.price);
     if (!cfg.show_side_dishes) {
@@ -417,7 +433,7 @@ class AntellLounasCard extends HTMLElement {
       }
 
       body = week.length
-        ? `${dayTitle}<div class="menu">${this._renderDay(day)}</div>${weekHtml}`
+        ? `${dayTitle}<div class="menu">${this._renderDay(day, week, today)}</div>${weekHtml}`
         : `<div class="empty">${esc(t(hass, "no_menu"))}</div>`;
 
       const host = a.url ? new URL(a.url).host.replace(/^www\./, "") : "antell.fi";
@@ -439,7 +455,7 @@ class AntellLounasCard extends HTMLElement {
       </ha-card>`;
 
     this.shadowRoot.querySelectorAll("[data-more-info]").forEach((el) => el.addEventListener("click", () => this._moreInfo()));
-    this.shadowRoot.querySelectorAll(".tile").forEach((el) =>
+    this.shadowRoot.querySelectorAll("[data-date]").forEach((el) =>
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._selected = el.dataset.date;
@@ -524,6 +540,13 @@ class AntellLounasCard extends HTMLElement {
       }
       .diet.veg { color: #2e7d32; background: rgba(67,160,71,0.16); }
       .empty { padding: 18px 0; color: var(--secondary-text-color); text-align: center; }
+      .next-unknown { margin-top: 4px; font-size: 0.9em; }
+      .next {
+        display: block; min-height: 44px; margin: 12px auto 0; padding: 0 16px; cursor: pointer;
+        border: 0; border-radius: 22px; font: inherit; font-weight: 600;
+        color: var(--primary-text-color); background: var(--secondary-background-color, rgba(127,127,127,0.12));
+      }
+      .next:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
       .week-title {
         margin: 10px 0 6px; padding-top: 10px; border-top: 1px solid var(--divider-color, rgba(127,127,127,0.2));
         font-size: 0.75em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secondary-text-color);

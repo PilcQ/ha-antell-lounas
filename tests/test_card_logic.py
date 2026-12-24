@@ -68,3 +68,21 @@ def test_shown_day():
     assert shown("2026-12-15", False, "2026-12-14", "2026-12-14") == "2026-12-15"  # eilinen valinta ei jää päälle
     assert shown("2026-12-16", True) == "2026-12-16"
     assert shown("2026-12-19", False) == "2026-12-16"
+
+
+def test_no_lunch_points_to_next_lunch_day():
+    week = [
+        {"date": "2026-12-14", "groups": []},
+        {"date": "2026-12-15", "groups": []},
+        {"date": "2026-12-16", "groups": [{"dishes": [{"name": "y"}]}]},
+        {"date": "2026-12-17", "groups": []},
+    ]
+
+    def html(day, today):
+        me = "Object.assign(Object.create(Card.prototype), { _hass: { language: 'fi', locale: { language: 'fi' } } })"
+        return js(f"{me}._renderNoLunch({json.dumps(week[day])}, {json.dumps(week)}, '{today}')")
+
+    assert 'data-date="2026-12-16"' in html(0, "2026-12-14")
+    assert "Seuraava lounas: ke 16.12." in html(1, "2026-12-14")
+    assert "ei ole vielä listalla" in html(3, "2026-12-17")
+    assert "data-date" not in html(0, "2026-12-16")  # menneestä päivästä ei ohjata eteenpäin

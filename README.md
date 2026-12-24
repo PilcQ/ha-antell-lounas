@@ -199,6 +199,7 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne. **Lähin ravinto
 >   **Lisää aloitusnäytölle** → **Asenna**.
 
 <img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus.png" alt="Puhelinsovellus: Antell Akavatalon päivän lounas, ravintolan vaihto ja jakaminen" width="320">
+<img src="https://raw.githubusercontent.com/PilcQ/ha-antell-lounas/main/images/sovellus-lahin.png" alt="Ravintolan valinta: Lähin ravintola -painike, kaupunki ja ravintola etäisyyksineen" width="320">
 
 - Kortti on sama tiedosto kuin Home Assistantissa (`custom_components/antell_lounas/frontend/antell-lounas-card.js`),
   ja listat luetaan samalla jäsentimellä (`parser.py`). Kun niitä korjataan tässä repossa, korjaus näkyy myös sovelluksessa.

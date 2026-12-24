@@ -73,6 +73,10 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--primary-co
   border: 1px solid var(--divider-color); border-radius: 10px;
   background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-size: 1rem;
 }
+#nearest { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+#nearest svg { width: 22px; height: 22px; fill: var(--primary-color); }
+#nearest-status { margin: 8px 0 12px; font-size: 0.85rem; color: var(--secondary-text-color); }
+#nearest-status:empty { margin-bottom: 4px; }
 .picker-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 .row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 10px 12px 16px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); color: var(--primary-text-color); font: inherit; font-weight: 400; text-align: left; }
 .row .chevron { width: 24px; height: 24px; fill: var(--secondary-text-color); flex-shrink: 0; }

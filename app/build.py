@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COMPONENT = ROOT / "custom_components" / "antell_lounas"
 PUBLIC = Path(__file__).resolve().parent / "public"
 OUT = Path(__file__).resolve().parent / "dist"
+COORDINATES = Path(__file__).resolve().parent / "coordinates.json"
 CARD = COMPONENT / "frontend" / "antell-lounas-card.js"
 
 DELAY = 1.0  # sekuntia ravintolasivujen välissä, ettei antell.fi kuormitu
@@ -103,6 +104,19 @@ def restaurant_index(cities: dict, now: datetime) -> dict:
     }
 
 
+def add_coordinates(index: dict) -> list[str]:
+    """Lisää ravintoloiden sijainnit "Lähin ravintola" -valintaa varten. Palauttaa ne, joiden sijainti puuttuu."""
+    places = json.loads(COORDINATES.read_text())
+    missing = []
+    for city in index["cities"]:
+        for r in city["restaurants"]:
+            if place := places.get(r["id"]):
+                r["lat"], r["lon"] = place
+            else:
+                missing.append(r["id"])
+    return missing
+
+
 def build_id(files: dict[str, str]) -> str:
     """Julkaisun tunniste sovelluksen tiedostojen sisällöstä. Ei muutu, kun vain listat päivittyvät."""
     digest = hashlib.sha256()
@@ -169,6 +183,10 @@ def build(
             raise SystemExit(f"Ravintolalistaa ei saatu eikä aiempaa ole: {err}") from err
         print(f"::warning::Ravintolalistaa ei saatu ({err}): käytetään edellistä.")
         index = previous_index
+
+    if missing := add_coordinates(index):
+        # Uusi ravintola toimii muuten, mutta lähintä hakiessa sitä ei ehdoteta.
+        print(f"::warning::Sijainti puuttuu tiedostosta app/coordinates.json: {', '.join(missing)}")
 
     stats = {"restaurants": 0, "fresh": 0, "old": 0}
     for city in index["cities"]:

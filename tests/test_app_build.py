@@ -142,3 +142,22 @@ def test_user_counter_is_allowed_and_anonymous():
     assert 'id="users" hidden' in html
     assert "body: JSON.stringify({ device })" in users
     assert "rpc/record_antell_visit" in users
+
+
+def test_restaurants_get_coordinates(tmp_path):
+    """Lähimmän ravintolan haku tarvitsee sijainnit. Ravintola ilman sijaintia on silti valittavissa."""
+    out = tmp_path / "dist"
+    build.build(out, delay=0, get=fake_get())
+    index = json.loads((out / "data" / "restaurants.json").read_text())
+    akavatalo = index["cities"][0]["restaurants"][0]
+    assert (akavatalo["lat"], akavatalo["lon"]) == (60.2012, 24.9372)
+    new = {"cities": [{"restaurants": [{"id": "uusi/paikka", "name": "Uusi"}]}]}
+    assert build.add_coordinates(new) == ["uusi/paikka"]
+    assert "lat" not in new["cities"][0]["restaurants"][0]
+
+
+def test_coordinates_are_in_finland():
+    places = {k: v for k, v in json.loads(build.COORDINATES.read_text()).items() if k != "_"}
+    for key, (lat, lon) in places.items():
+        assert re.fullmatch(r"[a-z0-9-]+/[a-z0-9-]+", key)
+        assert 59.7 < lat < 70.1 and 19 < lon < 31.6, key

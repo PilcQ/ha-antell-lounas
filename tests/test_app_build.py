@@ -82,6 +82,69 @@ def test_no_restaurant_list_and_no_previous_fails(tmp_path):
         build.build(tmp_path / "dist", delay=0, get=lambda url: (_ for _ in ()).throw(urllib.error.URLError("x")))
 
 
+def _site_with_five_restaurants():
+    site = "https://example.invalid/app/"
+    keys = [f"helsinki/r{i}" for i in range(5)]
+    index = {
+        "updated": "x",
+        "cities": [{"id": "helsinki", "name": "Helsinki", "restaurants": [{"id": k, "name": k} for k in keys]}],
+    }
+    pages = {f"{site}data/restaurants.json": json.dumps(index)}
+    pages |= {f"{site}data/{k}.json": json.dumps({"key": k, "week_menu": []}) for k in keys}
+    return site, keys, pages
+
+
+def test_gives_up_when_antell_does_not_answer(tmp_path):
+    """Kun antell.fi ei vastaa, joka ravintolan aikakatkaisua ei odoteta, ja edelliset listat säilyvät."""
+    site, keys, pages = _site_with_five_restaurants()
+    tried = []
+
+    def get(url: str) -> str:
+        if url in pages:
+            return pages[url]
+        tried.append(url)
+        raise TimeoutError("timed out")
+
+    stats = build.build(tmp_path / "dist", site=site, delay=0, get=get)
+    assert len(tried) == build.GIVE_UP_AFTER
+    assert stats == {"restaurants": 5, "fresh": 0, "old": 5}
+    for key in keys:
+        assert (tmp_path / "dist" / "data" / f"{key}.json").exists()
+
+
+def test_error_pages_do_not_stop_the_build(tmp_path):
+    """Virhesivu tarkoittaa, että palvelin vastaa: kaikkia ravintoloita yritetään."""
+    site, _, pages = _site_with_five_restaurants()
+    tried = []
+
+    def get(url: str) -> str:
+        if url in pages:
+            return pages[url]
+        tried.append(url)
+        raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+
+    build.build(tmp_path / "dist", site=site, delay=0, get=get)
+    assert len(tried) == 6  # etusivu ja viisi ravintolaa
+
+
+def test_single_failures_do_not_add_up():
+    """Vain peräkkäiset yhteysvirheet lasketaan."""
+    answers = iter([False, False, True, False, False, True])
+
+    def get(url: str) -> str:
+        if next(answers):
+            return "ok"
+        raise TimeoutError
+
+    antell = build.AntellSite(get)
+    for _ in range(6):
+        try:
+            antell.get("x")
+        except TimeoutError:
+            pass
+    assert not antell.down
+
+
 def test_card_is_the_integration_card(tmp_path):
     """Sovellus käyttää integraation korttia sellaisenaan: muutokset tulevat molempiin."""
     out = tmp_path / "dist"

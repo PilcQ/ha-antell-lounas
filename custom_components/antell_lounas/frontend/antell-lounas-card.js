@@ -9,7 +9,7 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.4.1";
 
 const STRINGS = {
   fi: {
@@ -549,7 +549,8 @@ class AntellLounasCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("antell-lounas-card")) {
+const registerCard = () => {
+  if (customElements.get("antell-lounas-card")) return;
   customElements.define("antell-lounas-card", AntellLounasCard);
   window.customCards = window.customCards || [];
   const code = (navigator.language || "en").slice(0, 2);
@@ -562,4 +563,12 @@ if (!customElements.get("antell-lounas-card")) {
     documentationURL: "https://github.com/PilcQ/ha-antell-lounas#lounaskortti",
   });
   console.info(`%c ANTELL-LOUNAS-CARD %c ${CARD_VERSION} `, "color:#fff;background:#2e7d32;font-weight:700", "color:#2e7d32");
+};
+
+// Home Assistant vaihtaa window.customElements-rekisterin omaansa käynnistyessään, ja sitä ennen
+// määritelty kortti katoaa ("Custom element doesn't exist"). Siksi kortti odottaa sovellusta.
+if (document.querySelector("home-assistant") && !customElements.get("home-assistant")) {
+  customElements.whenDefined("home-assistant").then(registerCard);
+} else {
+  registerCard();
 }

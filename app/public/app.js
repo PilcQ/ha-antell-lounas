@@ -394,8 +394,11 @@ function draw() {
   $("share").hidden = !touch;
 }
 
+// Pidempi kuin sw.js:n raja, jotta puhelimen muistissa oleva lista ehtii tulla ensin.
+const TIMEOUT = 15_000;
+
 async function getJson(url) {
-  const resp = await fetch(url, { cache: "no-store" });
+  const resp = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
   if (!resp.ok) throw Object.assign(new Error(`HTTP ${resp.status}`), { status: resp.status });
   return { json: await resp.json(), cached: resp.headers.has("X-From-Cache") };
 }

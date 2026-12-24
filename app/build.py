@@ -25,6 +25,7 @@ import re
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +37,7 @@ CARD = COMPONENT / "frontend" / "antell-lounas-card.js"
 
 DELAY = 1.0  # sekuntia ravintolasivujen välissä, ettei antell.fi kuormitu
 TIMEOUT = 30
+GIVE_UP_AFTER = 3  # näin monen peräkkäisen yhteysvirheen jälkeen antell.fi:tä ei enää yritetä
 
 
 def _load_parser():
@@ -62,6 +64,38 @@ def fetch(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": user_agent(), "Accept-Language": "fi"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 (vain https-osoitteita)
         return resp.read().decode(resp.headers.get_content_charset() or "utf-8")
+
+
+class AntellSite:
+    """Hakee antell.fi:n sivuja ja luovuttaa, kun yhteyttä ei saada.
+
+    Ilman tätä jokainen ravintola odottaisi aikakatkaisua erikseen, ja julkaisu kestäisi lähes 20 minuuttia.
+    Virhesivu (esim. 404) ei ole yhteysvirhe: palvelin vastasi, joten muita ravintoloita kannattaa yrittää.
+    """
+
+    def __init__(self, get) -> None:
+        self._get = get
+        self._failures = 0
+
+    @property
+    def down(self) -> bool:
+        return self._failures >= GIVE_UP_AFTER
+
+    def get(self, url: str) -> str:
+        if self.down:
+            raise ConnectionError("antell.fi ei vastaa, ei yritetä")
+        try:
+            text = self._get(url)
+        except urllib.error.HTTPError:
+            self._failures = 0
+            raise
+        except (OSError, HTTPException):
+            self._failures += 1
+            if self.down:
+                print(f"::warning::antell.fi ei vastannut {GIVE_UP_AFTER} kertaa peräkkäin: loput listat otetaan edellisestä julkaisusta.")
+            raise
+        self._failures = 0
+        return text
 
 
 def fetch_json(url: str, get=None) -> dict | None:
@@ -172,9 +206,10 @@ def build(
     if offline:
         return {"restaurants": 0, "fresh": 0, "old": 0}
 
+    antell = AntellSite(get)
     previous_index = fetch_json(f"{site}data/restaurants.json", get) if site else None
     try:
-        cities = parser.parse_cities(get(f"{parser.BASE_URL}/"))
+        cities = parser.parse_cities(antell.get(f"{parser.BASE_URL}/"))
         if not cities:
             raise parser.AntellParseError("ravintolalista on tyhjä")
         index = restaurant_index(cities, now)
@@ -193,12 +228,14 @@ def build(
         for r in city["restaurants"]:
             key = r["id"]
             stats["restaurants"] += 1
+            skipped = antell.down
             try:
-                week = parser.parse_menu_html(get(parser.restaurant_url(key)))
+                week = parser.parse_menu_html(antell.get(parser.restaurant_url(key)))
                 data = menu_data(key, week, now)
                 stats["fresh"] += 1
             except (OSError, HTTPException, parser.AntellParseError, ValueError) as err:
-                print(f"::warning::{key}: {err}")
+                if not skipped:
+                    print(f"::warning::{key}: {err}")
                 data = fetch_json(f"{site}{menu_path(key)}", get) if site else None
                 if not data:
                     continue
@@ -206,7 +243,8 @@ def build(
             write_json(out / menu_path(key), data)
             # Lounasaika näytetään ravintolan valinnassa nimen perässä.
             r["hours"] = data.get("lunch_hours_week") or []
-            time.sleep(delay)
+            if not skipped:
+                time.sleep(delay)
     write_json(out / "data" / "restaurants.json", index)
     return stats
 

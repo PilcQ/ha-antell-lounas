@@ -181,7 +181,7 @@ def test_service_worker_lists_app_files():
 
 def test_signature_links():
     html = (ROOT / "app" / "public" / "index.html").read_text()
-    for url in ("https://www.kulppalabs.fi/", "https://github.com/PilcQ", "https://buymeacoffee.com/pilcq"):
+    for url in ("https://www.kulppalabs.fi/", "https://www.kulppalabs.fi/info/", "https://buymeacoffee.com/pilcq"):
         assert f'href="{url}"' in html
 
 

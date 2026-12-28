@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-antell-lounas/actions/workflows/tests.yml)
-[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://www.hacs.xyz/docs/marketplace/)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-41BDF5?logo=home-assistant&logoColor=white)](https://www.hacs.xyz/docs/marketplace/)
 [![Release](https://img.shields.io/github/v/release/PilcQ/ha-antell-lounas)](https://github.com/PilcQ/ha-antell-lounas/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/PilcQ/ha-antell-lounas/total?label=lataukset)](https://github.com/PilcQ/ha-antell-lounas/releases)
 [![License](https://img.shields.io/github/license/PilcQ/ha-antell-lounas)](LICENSE)
@@ -45,21 +45,20 @@ Muutokset versioittain: [CHANGELOG](CHANGELOG.md).
 Home Assistantissa on nykyään sisäänrakennettu **Marketplace** (aiemmin HACS), eikä mitään
 tarvitse asentaa ensin.
 
-1. Avaa **Asetukset → Marketplace**.
-2. Valitse oikeasta yläkulmasta **Add from link**.
-3. Kirjoita **GitHub link** -kenttään `PilcQ/ha-antell-lounas` ja valitse **Add**.
-   Jos GitHub-tiliä ei ole vielä yhdistetty, Marketplace pyytää yhdistämään sen ensin.
-4. Avaa listasta **Antell lounaslista**, valitse **Install** ja vahvista **Install**.
+[![Avaa Antell lounaslista Marketplacessa](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PilcQ&repository=ha-antell-lounas&category=integration)
 
-Kun integraatio hyväksytään Marketplacen yleiseen katalogiin, sen löytää suoraan
-hakemalla, eikä linkkiä tarvita. Päivitykset tulevat kohtaan **Asetukset → Päivitykset**.
+1. Avaa integraatio yllä olevalla napilla tai avaa **Asetukset → Marketplace** ja hae `Antell`.
+2. Avaa **Antell lounaslista**, valitse **Install** ja vahvista **Install**.
+
+Integraatio on Marketplacen yleisessä katalogissa, joten linkkiä tai GitHub-tiliä ei tarvita.
+Jos lisäsit sen aiemmin linkillä, sinun ei tarvitse tehdä mitään.
+Päivitykset tulevat kohtaan **Asetukset → Päivitykset**.
 Päivityksen jälkeen Home Assistant pyytää uudelleenkäynnistystä Korjaukset-kohdassa.
 
 ### HACS (Home Assistant 2026.10 tai vanhempi)
 
-1. HACS → kolme pistettä → **Custom repositories**.
-2. Lisää `https://github.com/PilcQ/ha-antell-lounas`, tyyppi **Integration**.
-3. Lataa **Antell lounaslista** ja käynnistä Home Assistant uudelleen.
+1. Avaa HACS ja hae `Antell`.
+2. Avaa **Antell lounaslista**, valitse **Download** ja käynnistä Home Assistant uudelleen.
 
 ### Käsin
 
@@ -270,9 +269,8 @@ Ongelmailmoitukseen kannattaa liittää vianmääritystiedot: integraatiomerkinn
 
 Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finland.
 
-- **Install:** on Home Assistant 2026.11+ go to **Settings → Marketplace → Add from link**, enter
-  `PilcQ/ha-antell-lounas` and select **Install**. On older versions add it as a HACS custom repository
-  (type *Integration*).
+- **Install:** on Home Assistant 2026.11+ go to **Settings → Marketplace**, search for `Antell`, open
+  **Antell lounaslista** and select **Install**. On older versions search for it in HACS and select **Download**.
 - **Set up:** **Settings → Devices & services → Add integration → Antell lounaslista**, then pick your
   city and restaurant. To switch restaurants later, pick **Reconfigure** from the entry's menu; the
   entity ID stays the same.
@@ -289,7 +287,8 @@ Unofficial integration for [Antell](https://antell.fi) lunch restaurants in Finl
   tomorrow.
 - **My diet:** pick G, L, VL, M or VEG in the card settings to highlight matching dishes, and tap a dish's labels to see
   what they mean. *A* means the dish contains allergens. Always check allergens with the restaurant staff.
-
+- **Next lunch:** when there is no lunch on a day, or today's lunch has ended, the card points to the next lunch day on
+  the list.
 - **Phone app:** the same card works on a phone without Home Assistant:
   [kulppalabs.fi/antell](https://www.kulppalabs.fi/antell/). Open it and add it to your
   home screen.

@@ -155,6 +155,7 @@ ilmoitusta ei tule.
 
 Integraatio asentaa blueprintin automaattisesti, kun se otetaan käyttöön, ja kertoo siitä
 Home Assistantin ilmoituksissa. Blueprintin voi myös tuoda käsin yllä olevalla napilla.
+Jos poistat blueprintin, integraatio ei asenna sitä uudelleen. Saat sen takaisin samalla napilla.
 
 1. Tee alue, jos sitä ei vielä ole: **Asetukset → Alueet, tunnisteet ja vyöhykkeet → Vyöhykkeet**.
 2. Avaa **Asetukset → Automaatiot ja skenaariot → Blueprintit → Antell – päivän lounas ilmoituksena**

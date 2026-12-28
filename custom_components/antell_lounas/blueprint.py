@@ -3,7 +3,7 @@
 HACS ei asenna blueprinttejä, joten integraatio kopioi ne
 config/blueprints/automation/antell_lounas/-kansioon ensimmäisellä
 käynnistyskerralla. Olemassa olevaa tiedostoa ei ylikirjoiteta, jos
-käyttäjä on muokannut sitä.
+käyttäjä on muokannut sitä, eikä käyttäjän poistamaa tiedostoa palauteta.
 """
 
 from __future__ import annotations
@@ -63,6 +63,9 @@ def _install(source: Path, target_dir: Path, hash_file: str) -> str:
     source_hash = hashlib.sha256(source_bytes).hexdigest()
 
     if not target.exists():
+        # Merkkitiedosto kertoo, että pohja on jo asennettu kerran: käyttäjä on poistanut sen.
+        if marker.exists():
+            return "unchanged"
         target_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         marker.write_text(source_hash)

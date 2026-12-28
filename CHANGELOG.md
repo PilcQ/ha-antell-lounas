@@ -1,5 +1,11 @@
 # Muutosloki / Changelog
 
+## 0.5.1 – 2026-12-28
+
+- Poistettu automaatiopohja ei enää palaa Home Assistantin käynnistyessä. Pohjan saa takaisin README:n tuontinapilla.
+- README: integraatio löytyy nyt Marketplacesta haulla, eikä linkkiä tarvitse lisätä.
+- **Puhelinsovellus:** haku luovuttaa 15 sekunnissa, jos palvelin ei vastaa.
+
 ## 0.5.0 – 2026-12-24
 
 - **Seuraava lounas:** kun päivälle ei ole lounasta, kortti näyttää listan seuraavan lounaspäivän, ja napautus avaa sen.

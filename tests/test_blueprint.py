@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+from unittest.mock import patch
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -9,6 +10,8 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+from custom_components.antell_lounas.blueprint import BLUEPRINTS, async_install_blueprints
 
 BLUEPRINT = Path(__file__).parents[1] / "blueprints" / "automation" / "antell_lounas" / "lunch_notification.yaml"
 
@@ -82,3 +85,34 @@ async def test_no_notification_outside_zone(hass, freezer):
 async def test_no_notification_without_lunch(hass, freezer):
     attrs = {**ATTRS, "main_dishes": [], "groups": []}
     assert len(await _setup(hass, freezer, ["person.jukka"], attrs=attrs)) == 0
+
+
+@pytest.fixture
+def install_dir(hass, tmp_path) -> Path:
+    hass.config.config_dir = str(tmp_path)
+    return Path(hass.config.path("blueprints/automation/antell_lounas"))
+
+
+async def _install(hass: HomeAssistant) -> int:
+    """Ajaa asennuksen kuten käynnistyksessä ja palauttaa ilmoitusten määrän."""
+    with patch("custom_components.antell_lounas.blueprint.persistent_notification.async_create") as notify:
+        await async_install_blueprints(hass)
+    return notify.call_count
+
+
+async def test_first_install_copies_blueprints(hass, install_dir):
+    assert await _install(hass) == len(BLUEPRINTS)
+    for source in BLUEPRINTS:
+        assert (install_dir / source.name).read_bytes() == source.read_bytes()
+
+
+@pytest.mark.parametrize("deleted", BLUEPRINTS, ids=lambda source: source.stem)
+async def test_deleted_blueprint_is_not_copied_again(hass, install_dir, deleted):
+    await _install(hass)
+    (install_dir / deleted.name).unlink()
+
+    assert await _install(hass) == 0
+    assert not (install_dir / deleted.name).exists()
+    for source in BLUEPRINTS:
+        if source != deleted:
+            assert (install_dir / source.name).read_bytes() == source.read_bytes()

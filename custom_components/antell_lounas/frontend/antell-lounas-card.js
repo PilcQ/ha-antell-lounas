@@ -9,7 +9,7 @@
  * resurssia ei tarvitse lisätä.
  */
 
-const CARD_VERSION = "0.5.2";
+const CARD_VERSION = "1.0.0";
 
 const STRINGS = {
   fi: {

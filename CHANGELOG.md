@@ -1,5 +1,9 @@
 # Muutosloki / Changelog
 
+## 1.0.0 – 2026-12-29
+
+- Integraatio on hyväksytty Home Assistant Marketplaceen. Toiminta on ennallaan.
+
 ## 0.5.2 – 2026-12-29
 
 - Antellin sivut puretaan nyt Home Assistantin tapahtumasilmukan ulkopuolella.

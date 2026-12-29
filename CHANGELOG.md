@@ -1,5 +1,10 @@
 # Muutosloki / Changelog
 
+## 0.5.2 – 2026-12-29
+
+- Antellin sivut puretaan nyt Home Assistantin tapahtumasilmukan ulkopuolella.
+- Lokin ja vianmääritystiedoston virheilmoituksissa ei enää ole sivun osoitetta.
+
 ## 0.5.1 – 2026-12-28
 
 - Poistettu automaatiopohja ei enää palaa Home Assistantin käynnistyessä. Pohjan saa takaisin README:n tuontinapilla.

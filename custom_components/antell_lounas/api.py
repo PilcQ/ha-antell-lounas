@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import aiohttp
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -33,10 +32,13 @@ class AntellClient:
                 timeout=aiohttp.ClientTimeout(total=30),
             ) as resp:
                 if resp.status != 200:
-                    raise AntellApiError(f"{url} palautti HTTP {resp.status}")
-                return await resp.text()
-        except (aiohttp.ClientError, TimeoutError) as err:
-            raise AntellApiError(f"{url}: {err}") from err
+                    raise AntellApiError(f"antell.fi palautti HTTP {resp.status}")
+                body = await resp.read()
+                return await self._hass.async_add_executor_job(
+                    body.decode, resp.charset or "utf-8"
+                )
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise AntellApiError(f"antell.fi: {type(err).__name__}") from None
 
     async def cities(self) -> dict[str, dict]:
         """Kaupungit ja niiden ravintolat Antellin etusivun valikosta."""

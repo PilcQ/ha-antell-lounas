@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Ohjeet tämän repon muuttamiseen
 
 ## Integraatio ja puhelinsovellus jakavat käyttöliittymän

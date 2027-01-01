@@ -101,6 +101,10 @@ class WeekMenu:
                 return entry["hours"]
         return None
 
+    def covers_week_of(self, day: date) -> bool:
+        """Onko lista sen viikon lista, johon päivä kuuluu (ma–su)."""
+        return self.start is not None and self.start.isocalendar()[:2] == day.isocalendar()[:2]
+
     def for_date(self, day: date) -> DayMenu | None:
         for menu in self.days:
             if menu.date == day:
@@ -121,10 +125,13 @@ def parse_date_range(text: str) -> tuple[date, date]:
     if not match:
         raise AntellParseError(f"Päivämääräväliä ei tunnistettu: {text!r}")
     s_day, s_month, s_year, e_day, e_month, e_year = match.groups()
-    end = date(int(e_year), int(e_month), int(e_day))
-    month = int(s_month) if s_month else end.month
-    year = int(s_year) if s_year else (end.year if month <= end.month else end.year - 1)
-    start = date(year, month, int(s_day))
+    try:
+        end = date(int(e_year), int(e_month), int(e_day))
+        month = int(s_month) if s_month else end.month
+        year = int(s_year) if s_year else (end.year if month <= end.month else end.year - 1)
+        start = date(year, month, int(s_day))
+    except ValueError as err:
+        raise AntellParseError(f"Päivämäärää ei ole olemassa: {text!r}") from err
     return start, end
 
 

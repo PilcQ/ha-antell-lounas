@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import AntellApiError, AntellClient
-from .const import CONF_RESTAURANT, DOMAIN, UPDATE_INTERVAL
+from .const import CONF_RESTAURANT, DOMAIN, RETRY_INTERVAL, UPDATE_INTERVAL
 from .parser import AntellParseError, WeekMenu
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,7 +28,12 @@ class AntellCoordinator(DataUpdateCoordinator[WeekMenu]):
         self.restaurant = entry.data[CONF_RESTAURANT]
 
     async def _async_update_data(self) -> WeekMenu:
+        self.update_interval = UPDATE_INTERVAL
         try:
             return await self.client.week_menu(self.restaurant)
-        except (AntellApiError, AntellParseError) as err:
+        except AntellApiError as err:
+            # Hetkellinen häiriö: seuraavaa kahden tunnin hakua ei jäädä odottamaan.
+            self.update_interval = RETRY_INTERVAL
+            raise UpdateFailed(str(err)) from err
+        except AntellParseError as err:
             raise UpdateFailed(str(err)) from err

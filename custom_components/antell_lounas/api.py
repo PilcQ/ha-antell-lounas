@@ -6,7 +6,7 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import USER_AGENT
+from .const import TIMEOUT, USER_AGENT
 from .parser import BASE_URL, WeekMenu, parse_cities, parse_menu_html, restaurant_url
 
 
@@ -29,7 +29,7 @@ class AntellClient:
             async with self._session.get(
                 url,
                 headers={"User-Agent": USER_AGENT, "Accept-Language": "fi"},
-                timeout=aiohttp.ClientTimeout(total=30),
+                timeout=aiohttp.ClientTimeout(total=TIMEOUT),
             ) as resp:
                 if resp.status != 200:
                     raise AntellApiError(f"antell.fi palautti HTTP {resp.status}")
@@ -37,7 +37,7 @@ class AntellClient:
                 return await self._hass.async_add_executor_job(
                     body.decode, resp.charset or "utf-8"
                 )
-        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+        except (aiohttp.ClientError, TimeoutError, LookupError, ValueError) as err:
             raise AntellApiError(f"antell.fi: {type(err).__name__}") from None
 
     async def cities(self) -> dict[str, dict]:

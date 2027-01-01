@@ -244,6 +244,10 @@ Antellilla ei ole avointa rajapintaa. Integraatio lukee ravintolan julkisen sivu
 viikon lounaslistan HTML:stä. Jos Antell muuttaa sivujensa rakennetta, jäsennin voi
 lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas/issues).
 
+Haku kestää enintään 10 sekuntia, eikä se pysäytä muuta Home Assistantia. Jos yhteys
+epäonnistuu, haku yritetään uudelleen 15 minuutin päästä, ja tämän viikon jo haettu
+lista pysyy näkyvissä.
+
 ## Vianetsintä
 
 | Ongelma | Mitä tehdä |

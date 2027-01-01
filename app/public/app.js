@@ -28,7 +28,7 @@ const T = fi
   ? {
       loading: "Haetaan lounaslistaa…",
       failed: "Lounaslistaa ei saatu juuri nyt.",
-      offline: "Ei yhteyttä. Näytetään viimeksi haettu lista.",
+      offline: "Yhteys on hidas tai poikki. Näytetään viimeksi haettu lista.",
       missing: "Tämän ravintolan listaa ei ole juuri nyt saatavilla.",
       retry: "Yritä uudelleen",
       pick: "Valitse ravintola",
@@ -64,7 +64,7 @@ const T = fi
   : {
       loading: "Loading the lunch menu…",
       failed: "Could not get the lunch menu right now.",
-      offline: "No connection. Showing the last loaded menu.",
+      offline: "Slow or no connection. Showing the last loaded menu.",
       missing: "This restaurant's menu is not available right now.",
       retry: "Try again",
       pick: "Choose a restaurant",
@@ -397,8 +397,8 @@ function draw() {
 // Pidempi kuin sw.js:n raja, jotta puhelimen muistissa oleva lista ehtii tulla ensin.
 const TIMEOUT = 15_000;
 
-async function getJson(url) {
-  const resp = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
+async function getJson(url, cache = "no-store") {
+  const resp = await fetch(url, { cache, signal: AbortSignal.timeout(TIMEOUT) });
   if (!resp.ok) throw Object.assign(new Error(`HTTP ${resp.status}`), { status: resp.status });
   return { json: await resp.json(), cached: resp.headers.has("X-From-Cache") };
 }
@@ -414,13 +414,15 @@ async function loadIndex() {
   }
 }
 
-async function loadMenu() {
+// retry: käyttäjä pyysi uutta hakua tai yhteys palasi, joten sw.js odottaa verkkoa pidempään.
+async function loadMenu(retry = false) {
   if (!restaurant) return;
-  if (!data) message(T.loading);
+  if (!data || retry) message(T.loading);
   try {
-    const { json, cached } = await getJson(`data/${restaurant}.json`);
+    const { json, cached } = await getJson(`data/${restaurant}.json`, retry ? "reload" : undefined);
     data = json;
-    loadedAt = Date.now();
+    // Muistista tullut lista yritetään päivittää jo minuutin päästä.
+    loadedAt = Date.now() - (cached ? REFRESH - 60_000 : 0);
     draw();
     // Service worker merkitsee vastauksen, joka tuli puhelimen muistista.
     message(cached ? T.offline : "", cached);
@@ -464,8 +466,8 @@ async function checkForUpdate() {
   return false;
 }
 
-$("retry").addEventListener("click", () => (index ? loadMenu() : start()));
-addEventListener("online", () => (index ? loadMenu() : start()));
+$("retry").addEventListener("click", () => (index ? loadMenu(true) : start()));
+addEventListener("online", () => (index ? loadMenu(true) : start()));
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
   draw(); // päivä on voinut vaihtua

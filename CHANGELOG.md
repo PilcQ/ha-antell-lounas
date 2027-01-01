@@ -1,11 +1,12 @@
 # Muutosloki / Changelog
 
-## Tulossa / Unreleased
+## 1.0.1 – 2027-01-01
 
 - Epäonnistunut haku ei enää piilota lounaslistaa: tämän viikon lista pysyy näkyvissä.
 - Yhteysvirheen jälkeen haku yritetään uudelleen 15 minuutin päästä (ennen 2 tuntia).
 - Hidas antell.fi pidättää Home Assistantin käynnistystä enintään 10 sekuntia (ennen 30).
 - Ravintolan lisääminen ei enää kaadu, jos Antellin sivulla on virheellinen päivämäärä tai merkistö.
+- **Puhelinsovellus:** huonolla yhteydellä viimeksi haettu lista näkyy muutamassa sekunnissa.
 
 ## 1.0.0 – 2026-12-29
 

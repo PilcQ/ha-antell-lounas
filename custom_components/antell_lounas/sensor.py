@@ -61,6 +61,14 @@ class AntellTodaySensor(CoordinatorEntity[AntellCoordinator], SensorEntity):
     def _midnight(self, _now: datetime) -> None:
         self.async_write_ha_state()
 
+    @property
+    def available(self) -> bool:
+        """Epäonnistunut haku ei piilota listaa, joka on vielä tämän viikon lista."""
+        week = self.coordinator.data
+        return super().available or (
+            week is not None and week.covers_week_of(dt_util.now().date())
+        )
+
     def _today(self) -> DayMenu | None:
         if self.coordinator.data is None:
             return None

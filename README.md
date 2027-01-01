@@ -210,7 +210,7 @@ Valitse kaupunki ja ravintola kerran, niin sovellus muistaa ne. **Lähin ravinto
   (`?r=helsinki/akavatalo`), joten linkin voi jakaa tai tallentaa.
 - GitHub Actions ([`app.yml`](.github/workflows/app.yml)) hakee listat neljästi päivässä ja julkaisee sovelluksen
   GitHub Pagesiin. Jos jonkin ravintolan sivua ei saada, näkyy edellinen lista ja sen ikä.
-- Ilman verkkoyhteyttä näkyy viimeksi haettu lista. Ei kirjautumista eikä evästeitä.
+- Ilman verkkoyhteyttä tai hitaalla yhteydellä näkyy viimeksi haettu lista. Ei kirjautumista eikä evästeitä.
 - Sivun alareunassa näkyy suuntaa-antava käyttäjämäärä viimeisen 7 päivän ajalta. Puhelin luo satunnaisen
   tunnisteen ja kertoo sen enintään kerran päivässä Supabaseen ([`supabase/migrations/`](supabase/migrations/)).
   Nimeä, IP-osoitetta tai muuta tietoa ei tallenneta, ja yli viikon vanhat rivit poistetaan.
@@ -243,6 +243,10 @@ Antellilla ei ole avointa rajapintaa. Integraatio lukee ravintolan julkisen sivu
 (`https://antell.fi/lounas/<kaupunki>/<ravintola>/`) kahden tunnin välein ja poimii
 viikon lounaslistan HTML:stä. Jos Antell muuttaa sivujensa rakennetta, jäsennin voi
 lakata toimimasta. Tee silloin [issue](https://github.com/PilcQ/ha-antell-lounas/issues).
+
+Haku kestää enintään 10 sekuntia, eikä se pysäytä muuta Home Assistantia. Jos yhteys
+epäonnistuu, haku yritetään uudelleen 15 minuutin päästä, ja tämän viikon jo haettu
+lista pysyy näkyvissä.
 
 ## Vianetsintä
 
